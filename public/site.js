@@ -1,20 +1,40 @@
 {
 // ───── O que podes mudar ─────
-const FOTO = null; // põe a foto em public/ e escreve aqui, por exemplo, '/foto.jpg'
-const ABRE = Date.UTC(2027, 0, 1, 0, 0, 0); // meia-noite em Portugal continental
+const FOTO = '/foto.jpg'; // cifrada no repositório; ver decifrar.mjs
+const ANO_NOVO = Date.UTC(2027, 0, 1, 0, 0, 0); // meia-noite em Portugal continental
+const ABRE = Date.UTC(2027, 0, 1, 2, 0, 0); // às 2 da manhã
+const ABERTURA = 'Celebrado a 1 de janeiro de 2027, num barco em Viana do Castelo, entre a Maria e o Tomás.';
 const CLAUSULAS = [
+  'O Tomás atende o telemóvel, mesmo que esteja a jogar com o Neymar.',
+  'A Maria pode ficar de trombas, mas no máximo 67 minutos seguidos.',
+  'O “Verity” só volta a ser visto com pipocas.',
   'As batatas fritas são dos dois, mesmo quando alguém disse que não tinha fome.',
-  'Nenhuma das partes vê o episódio seguinte sem a outra.',
-  'Mandar mensagem a dizer “cheguei bem” é obrigatório.',
-  'Abraços sem motivo são permitidos e recomendados.',
+  'Tirar mais fotos passa a ser obrigatório.',
   'Este contrato renova-se todas as manhãs.'
 ];
+const ASSINAM = [
+  ['Maria', 'Assina aqui com o dedo, Maria'],
+  ['Tomás', 'Agora passa o telemóvel ao Tomás'],
+  ['Sandro', 'Falta uma testemunha: Sandro', 'testemunha'],
+  ['Ângela', 'E a última testemunha: Ângela', 'testemunha']
+];
 const FUGAS = [
-  'Ups. Escorregou.', 'O botão é tímido.', 'Esse botão está em manutenção.',
-  'Experimenta o outro. Dizem que é ótimo.', 'Erro 404: “Não” não encontrado.',
-  'Estás a assustar as gaivotas.', 'Já reparaste como o “Sim” está bonito hoje?',
+  'Ups. Escorregou.', 'O “Não” está em fora de jogo.', 'Chamada perdida. Tenta o “Sim”.',
+  'Nem o Neymar apanhava este botão.', 'Erro 404: “Não” não encontrado.',
+  'Sandro e Ângela estão a ver isto.', 'Já reparaste como o “Sim” está bonito hoje?',
   'O “Não” está a ficar sem fôlego.', 'Só mais uma. Ele já mal se aguenta.'
 ];
+const PISTAS = { // por dia do mês
+  25: 'cabe num telemóvel, mas não é um jogo.', 26: 'não é um pónei. Lamento.', 27: 'vai haver gaivotas. E um barco.',
+  28: 'há um filme. E não é o “Verity”.', 29: 'o Neymar aparece. Mais ou menos.', 30: 'vais precisar do dedo indicador.',
+  31: 'é esta noite. Leva o telemóvel carregado.', 1: 'está quase. Fica perto do Tomás.'
+};
+const CONVERSA = {
+  gs: ['Sandro', 'Eu sei de uma coisa. Mas não digo.', 'Alguém trouxe comida para o barco?', 'Quem manda no barco sou eu. Mais ou menos.'],
+  ga: ['Tomás', 'Não posso dizer nada, Maria.', 'Estou a treinar para jogar com o Neymar.', 'Se me ligares, desta vez atendo.', 'Não insistas. Sou uma gaivota séria.'],
+  gb: ['Maria', 'Esta sou eu? Que gira.', 'Estou de trombas. Mas é a brincar.', 'Temos de tirar mais fotos.'],
+  gn: ['Ângela', 'Sandro quase contou. Levou uma bicada.', 'Eu não vi nada e não ouvi nada.', 'Óculos de sol às duas da manhã? Claro.']
+};
 const IMAGENS = [
   ['🥐', '#ffd9a0', 'É um croissant. Estaladiço, mas não.'], ['🐈', '#ffc2b8', 'O gato também acha que sim. Mas não.'], ['🌵', '#d5e6b0', 'Bonito, sim. Mas picava nos abraços.'],
   ['🐙', '#f9b8c4', 'Oito braços e nenhum és tu.'], ['🧦', '#c9def0', 'Isso é uma meia. A outra desapareceu.'], ['🪞', '#ffe79c', ''],
@@ -25,7 +45,7 @@ const IMAGENS = [
 const $ = id => document.getElementById(id), body = document.body;
 const ensaio = new URLSearchParams(location.search).has('ensaio');
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const CEU = {espera: 0, carta: 0, robo: 1, raspa: 2, pergunta: 3, festa: 3, contrato: 3, fim: 3};
+const CEU = {espera: 0, jogo: 0, filme: 2, var: 3, carta: 0, robo: 1, raspa: 2, pergunta: 3, festa: 3, contrato: 3, fim: 3};
 const CORES = ['#0b1a3f', '#1b2a5c', '#51285c', '#96264f'];
 let atual, desde = 0;
 const ler = () => { try { return +localStorage.getItem('sim') || 0; } catch { return 0; } };
@@ -38,7 +58,8 @@ function ir(id) {
   body.dataset.cena = id;
   document.querySelector('meta[name=theme-color]').content = CORES[CEU[id]];
   if (id === 'raspa') pintar();
-  if (id === 'contrato') prepararAssinatura();
+  if (id === 'contrato') { vez = 0; assinaturas = []; prepararAssinatura(); }
+  if (id !== 'espera') $('balao').classList.remove('aqui');
 }
 
 // Som: uma pequena caixa de música
@@ -72,10 +93,92 @@ function relogio(el, ms) {
   v.forEach(([n, a, b], i) => { const c = el.children[i].children; c[0].textContent = n; c[1].textContent = n === 1 ? a : b; });
 }
 function tic() {
-  if (atual === 'espera') { const f = ABRE - Date.now(); f <= 0 ? ir('carta') : relogio($('conta'), f + 999); }
+  if (atual === 'espera' || atual === 'jogo') { const f = ABRE - Date.now(); f <= 0 ? ir('carta') : relogio($('conta'), f + 999); anoNovo(); }
   if (desde) relogio($('juntos'), Date.now() - desde);
 }
 setInterval(tic, 250);
+
+// Enquanto espera: pistas, gaivotas que falam, estrelas cadentes e toques na bola
+let entrou = false, foguetes = 0;
+function anoNovo() {
+  const d = +new Intl.DateTimeFormat('en', {timeZone: 'Europe/Lisbon', day: 'numeric'}).format(new Date());
+  const p = PISTAS[d] || 'tem paciência. Vale a pena.';
+  if ($('pista').textContent !== p) $('pista').textContent = p;
+  if (Date.now() < ANO_NOVO) return;
+  if (!entrou) { entrou = true; $('espera').querySelector('h1').textContent = 'Feliz 2027, Maria!'; $('espera').querySelector('p').textContent = 'Falta só mais uma coisa. E não são as passas.'; }
+  if (atual === 'espera' && Date.now() > foguetes) { foguetes = Date.now() + 14000; festejar(5000); }
+}
+const vezes = {}; let fecha;
+for (const id in CONVERSA) $(id).addEventListener('click', () => {
+  const [nome, ...f] = CONVERSA[id], n = vezes[id] = (vezes[id] ?? -1) + 1, b = $('balao'), r = $(id).getBoundingClientRect();
+  b.innerHTML = '<small></small><span></span>'; b.children[0].textContent = nome; b.children[1].textContent = f[n % f.length];
+  const x = Math.max(10, Math.min(innerWidth - b.offsetWidth - 10, r.left + r.width / 2 - b.offsetWidth / 2));
+  b.style.left = x + 'px'; b.style.bottom = innerHeight - r.top + 8 + 'px'; b.classList.add('aqui');
+  $(id).classList.remove('salta'); void b.offsetWidth; $(id).classList.add('salta');
+  nota(tom({gs: -5, ga: 0, gb: 7, gn: 4}[id]), 0, .15); nota(tom({gs: -3, ga: 2, gb: 11, gn: 5}[id]), .1, .2);
+  clearTimeout(fecha); fecha = setTimeout(() => b.classList.remove('aqui'), 3200);
+});
+document.querySelector('.ceu').addEventListener('click', e => {
+  if (atual !== 'espera') return;
+  const s = document.createElement('div'); s.className = 'estrela'; s.style.cssText = `left:${e.clientX - 45}px;top:${e.clientY}px`;
+  body.insertBefore(s, body.children[1]); s.onanimationend = () => s.remove(); melodia([19, 24, 28], .05, .4);
+});
+// Segredo do Tomás: ficar 3 segundos com o dedo em Santa Luzia abre tudo antes da hora
+let segredo; const templo = $('templo');
+templo.addEventListener('pointerdown', () => { if (atual === 'espera') segredo = setTimeout(() => { melodia([0, 7, 12]); ir('carta'); }, 3000); });
+for (const e of ['pointerup', 'pointerleave', 'pointercancel']) templo.addEventListener(e, () => clearTimeout(segredo));
+
+let bx, by, vx, vy, rot, vivo = false, toques = 0, tj;
+let recorde = 0; try { recorde = +localStorage.getItem('toques') || 0; } catch {}
+const bola = $('bola'), poeBola = () => bola.style.transform = `translate(${bx}px,${by}px) rotate(${rot}deg)`;
+function novoJogo() { bx = innerWidth / 2; by = innerHeight * .5; vx = vy = rot = 0; vivo = false; toques = 0; $('toques').textContent = 0; poeBola(); }
+$('jogar').onclick = () => { ir('jogo'); novoJogo(); $('jogomsg').textContent = recorde ? `O teu recorde é ${recorde}. O do Neymar é 67.` : 'Toca na bola e não a deixes cair ao mar.'; };
+$('sairjogo').onclick = () => { vivo = false; ir('espera'); };
+bola.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (performance.now() < espera) return;
+  if (!vivo) { novoJogo(); vivo = true; tj = performance.now(); requestAnimationFrame(joga); }
+  vy = -Math.min(innerHeight * 1.05, 860); vx = Math.max(-420, Math.min(420, vx * .4 + (bx - e.clientX) * 7 + (Math.random() - .5) * 130));
+  $('toques').textContent = ++toques; nota(tom(toques % 12), 0, .15);
+  const m = {1: 'Boa. Continua.', 5: 'Nada mal, Maria.', 10: 'O Tomás está impressionado.', 20: 'O Neymar parou para ver.', 35: 'Isto já é batota?', 50: 'Falta pouco para o recorde do Neymar.', 67: 'Passaste o Neymar! Ele está de trombas.'}[toques];
+  if (m) $('jogomsg').textContent = m;
+  if (toques === 67) festejar(5000);
+});
+let espera = 0;
+function joga(t) {
+  if (!vivo) return;
+  const dt = Math.min((t - tj) / 1000, .04); tj = t;
+  if (dt > 0) { vy += 1500 * dt; bx += vx * dt; by += vy * dt; rot += vx * dt * .8; }
+  if (bx < 46) { bx = 46; vx = Math.abs(vx) * .8; } if (bx > innerWidth - 46) { bx = innerWidth - 46; vx = -Math.abs(vx) * .8; }
+  if (by < 46) { by = 46; vy = Math.abs(vy) * .3; }
+  poeBola();
+  if (by > innerHeight - 70) {
+    vivo = false; espera = performance.now() + 700; melodia([-5, -9], .12, .4);
+    const novo = toques > recorde; if (novo) { recorde = toques; try { localStorage.setItem('toques', recorde); } catch {} }
+    $('jogomsg').textContent = novo ? `Bola ao mar! ${toques} é o teu novo recorde.` : `Bola ao mar! Fizeste ${toques}. O recorde é ${recorde}.`;
+    setTimeout(() => { if (!vivo && atual === 'jogo') { const n = toques; novoJogo(); $('toques').textContent = n; } }, 700);
+    return;
+  }
+  requestAnimationFrame(joga);
+}
+
+// Filme: guardado em memória para não depender da rede no barco
+let fita;
+const carregarFilme = () => fetch('/filme.mp4').then(r => r.ok ? r.blob() : Promise.reject()).then(b => fita = URL.createObjectURL(b)).catch(() => {});
+let visto = false;
+function verFilme() {
+  const v = $('video'); if (!v.src || (fita && !v.src.startsWith('blob'))) v.src = fita || '/filme.mp4';
+  $('sala').hidden = false; v.currentTime = 0; v.play().catch(() => {});
+}
+function fecharFilme() {
+  $('video').pause(); $('sala').hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  if (atual === 'filme') { visto = true; $('ver2').textContent = 'Continuar'; $('saltar').textContent = 'Ver outra vez'; }
+}
+$('video').onended = fecharFilme; $('fechar').onclick = fecharFilme;
+$('ver').onclick = $('rever').onclick = verFilme;
+$('ver2').onclick = () => visto ? perguntar() : verFilme();
+$('saltar').onclick = () => visto ? verFilme() : perguntar();
+const perguntar = () => { ir('pergunta'); melodia([0, 7, 4], .3, 1.4); };
 
 // Carta
 let aberta = false;
@@ -101,9 +204,9 @@ $('grelha').onclick = ev => {
 
 // Raspadinha
 const gaivota = id => { const s = $(id).cloneNode(true); s.removeAttribute('id'); s.removeAttribute('class'); s.querySelector('#gv')?.removeAttribute('id'); return s; };
-if (FOTO) { const im = new Image(); im.src = FOTO; im.alt = 'Nós os dois'; im.draggable = false; $('premio').append(im); }
-else { const p = document.createElement('div'); p.className = 'par'; p.append(gaivota('ga'), gaivota('gb')); $('premio').append(p); }
-$('premio').insertAdjacentHTML('beforeend', '<strong>1.º prémio: eu. Não se aceitam trocas.</strong>');
+const desenho = () => { const p = document.createElement('div'); p.className = 'par'; p.append(gaivota('ga'), gaivota('gb')); return p; };
+{ const im = new Image(); im.alt = 'A Maria e o Tomás'; im.draggable = false; im.onerror = () => im.replaceWith(desenho()); im.src = FOTO; $('premio').append(im); }
+$('premio').insertAdjacentHTML('beforeend', '<strong>Prémio: o Tomás. Não se troca por Neymares.</strong>');
 
 function preparar(c) {
   const d = Math.min(devicePixelRatio || 1, 3), w = c.offsetWidth, h = c.offsetHeight, x = c.getContext('2d');
@@ -141,7 +244,7 @@ function pintar() {
 function coracao(x, cx, cy, s) {
   x.beginPath(); x.moveTo(cx, cy + s); x.bezierCurveTo(cx - s * 1.5, cy, cx - s * .8, cy - s, cx, cy - s * .25); x.bezierCurveTo(cx + s * .8, cy - s, cx + s * 1.5, cy, cx, cy + s); x.fill();
 }
-$('reclamar').onclick = () => { ir('pergunta'); melodia([0, 7, 4], .3, 1.4); };
+$('reclamar').onclick = () => ir('filme');
 
 // O botão que foge
 let fugas = 0, rendido = false, ultima = 0;
@@ -182,9 +285,12 @@ $('sim').onclick = aceitar;
 function aceitar() {
   if (desde) return;
   desde = Date.now(); guardar(desde); tic();
-  ir('festa'); body.classList.add('juntos');
-  melodia([0, 4, 7, 12, 7, 12, 16, 19, 24], .15, 1.3);
-  festejar(9000);
+  ir('var'); [0, .5, 1, 1.5].forEach(t => nota(tom(-5), t, .2));
+  setTimeout(() => { $('vart').textContent = 'Decisão confirmada. É mesmo sim!'; melodia([7, 12]); }, 2600);
+  setTimeout(() => {
+    ir('festa'); body.classList.add('juntos');
+    melodia([0, 4, 7, 12, 7, 12, 16, 19, 24], .15, 1.3); festejar(9000);
+  }, 4300);
 }
 
 // Fogo de artifício
@@ -222,20 +328,22 @@ function quadro(t) {
 // Contrato
 $('clausulas').innerHTML = CLAUSULAS.map(c => `<li>${c}</li>`).join('');
 $('papelada').onclick = () => ir('contrato');
-let tracos = [];
+$('abertura').textContent = ABERTURA;
+let tracos = [], vez = 0, assinaturas = [];
 function prepararAssinatura() {
   const c = $('assina'), [x, w, h] = preparar(c);
-  tracos = []; $('assinar').disabled = true;
+  tracos = []; const vazio = () => { const t = vez > 1; $('assinar').disabled = !t; $('assinar').textContent = t ? 'Saltar' : 'Assinar'; }; vazio();
+  $('quem').textContent = ASSINAM[vez][1];
   x.strokeStyle = '#27306b'; x.lineWidth = 3;
   let t = null;
   c.onpointerdown = e => { c.setPointerCapture(e.pointerId); t = [ponto(c, e)]; tracos.push(t); };
   c.onpointermove = e => {
     if (!t) return;
     t.push(ponto(c, e)); x.beginPath(); x.moveTo(...t.at(-2)); x.lineTo(...t.at(-1)); x.stroke();
-    if (tracos.flat().length > 12) $('assinar').disabled = false;
+    if (tracos.flat().length > 12) { $('assinar').disabled = false; $('assinar').textContent = 'Assinar'; }
   };
   c.onpointerup = c.onpointercancel = () => t = null;
-  $('limpar').onclick = () => { x.clearRect(0, 0, w, h); tracos = []; $('assinar').disabled = true; };
+  $('limpar').onclick = () => { x.clearRect(0, 0, w, h); tracos = []; vazio(); };
 }
 function escrever(x, txt, px, y, larg, alt) {
   let l = '';
@@ -244,31 +352,39 @@ function escrever(x, txt, px, y, larg, alt) {
 }
 let ficheiro;
 $('assinar').onclick = async () => {
+  assinaturas[vez] = $('assinar').textContent === 'Saltar' ? [] : tracos;
+  if (vez < ASSINAM.length - 1) { vez++; melodia([4, 9]); return prepararAssinatura(); }
   $('assinar').disabled = true;
-  const ac_ = $('assina'), sw = ac_.offsetWidth, sh = ac_.offsetHeight;
   await Promise.all([document.fonts.load('60px Caprasimo'), document.fonts.load('600 34px Figtree')]).catch(() => {});
-  let foto = null;
-  if (FOTO) { foto = new Image(); foto.src = FOTO; await foto.decode().catch(() => foto = null); }
+  let foto = new Image(); foto.src = FOTO; await foto.decode().catch(() => foto = null);
   const extra = foto ? 560 : 0, c = document.createElement('canvas'), x = c.getContext('2d');
-  c.width = 1080; c.height = 1340 + extra;
+  const quem = ASSINAM.map((a, i) => [...a.slice(0, 1), a[2], assinaturas[i]]).filter((a, i) => i < 2 || a[2].length);
+  const corpo = () => {
+    x.fillStyle = '#d8384f'; x.font = '78px Caprasimo'; x.fillText('Contrato de namoro', 96, 170 + extra);
+    coracao(x, 940, 145 + extra, 38);
+    x.fillStyle = '#3b1526'; x.font = '600 34px Figtree';
+    let y = escrever(x, ABERTURA, 96, 240 + extra, 888, 46) + 28;
+    x.font = '500 35px Figtree';
+    CLAUSULAS.forEach((t, i) => { x.fillText(i + 1 + '.', 96, y); y = escrever(x, t, 150, y, 830, 46) + 20; });
+    return y;
+  };
+  c.width = 1080; const y = corpo(); // primeira passagem só para medir
+  c.height = y + Math.ceil(quem.length / 2) * 250 + 70;
   x.fillStyle = '#d8384f'; x.fillRect(0, 0, 1080, c.height);
   x.fillStyle = '#fff6ea'; x.beginPath(); x.roundRect ? x.roundRect(36, 36, 1008, c.height - 72, 40) : x.rect(36, 36, 1008, c.height - 72); x.fill();
   if (foto) { const q = 936 / 530, r = foto.width / foto.height, fw = r > q ? foto.height * q : foto.width, fh = fw / q; x.drawImage(foto, (foto.width - fw) / 2, (foto.height - fh) * .35, fw, fh, 72, 72, 936, 530); }
-  x.fillStyle = '#d8384f'; x.font = '78px Caprasimo'; x.fillText('Contrato de namoro', 96, 170 + extra);
-  coracao(x, 940, 145 + extra, 38);
-  x.fillStyle = '#3b1526'; x.font = '600 34px Figtree';
-  let y = escrever(x, 'Celebrado a 1 de janeiro de 2027 entre a Maria e a pessoa que fez este site.', 96, 240 + extra, 888, 46) + 28;
-  x.font = '500 35px Figtree';
-  CLAUSULAS.forEach((t, i) => { x.fillText(i + 1 + '.', 96, y); y = escrever(x, t, 150, y, 830, 46) + 20; });
-  // A assinatura é ampliada para ocupar o espaço por cima da linha
-  const ps_ = tracos.flat(), x0 = Math.min(...ps_.map(p => p[0])), x1 = Math.max(...ps_.map(p => p[0])), y0 = Math.min(...ps_.map(p => p[1])), y1 = Math.max(...ps_.map(p => p[1]));
-  const e = Math.min(860 / sw, 230 / sh, 820 / (x1 - x0 || 1), 220 / (y1 - y0 || 1)) * 1.1, base = c.height - 170;
-  x.strokeStyle = '#27306b'; x.lineWidth = 7; x.lineCap = x.lineJoin = 'round';
-  for (const t of tracos) { x.beginPath(); t.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](110 + (a - x0) * e, base - 12 - (y1 - b) * e)); x.stroke(); }
-  x.strokeStyle = '#3b1526'; x.lineWidth = 3; x.beginPath(); x.moveTo(96, base); x.lineTo(984, base); x.stroke();
-  x.font = '600 32px Figtree'; x.fillText('Maria', 96, base + 50); x.textAlign = 'right'; x.fillText('01.01.2027', 984, base + 50);
-  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-  ficheiro = new File([blob], 'contrato-de-namoro.png', {type: 'image/png'});
+  corpo();
+  quem.forEach(([nome, papel, ts], i) => {
+    const px = 96 + (i % 2) * 464, base = y + 160 + (i >> 1) * 250, ps = ts.flat();
+    const x0 = Math.min(...ps.map(p => p[0])), x1 = Math.max(...ps.map(p => p[0])), y0 = Math.min(...ps.map(p => p[1])), y1 = Math.max(...ps.map(p => p[1]));
+    const e = Math.min(400 / (x1 - x0 || 1), 140 / (y1 - y0 || 1), 2.4);
+    x.strokeStyle = '#27306b'; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round';
+    for (const t of ts) { x.beginPath(); t.forEach(([a, b], k) => x[k ? 'lineTo' : 'moveTo'](px + 10 + (a - x0) * e, base - 12 - (y1 - b) * e)); x.stroke(); }
+    x.strokeStyle = '#3b1526'; x.lineWidth = 3; x.beginPath(); x.moveTo(px, base); x.lineTo(px + 424, base); x.stroke();
+    x.fillStyle = '#3b1526'; x.font = '600 31px Figtree'; x.fillText(nome + (papel ? `, ${papel}` : ''), px, base + 44);
+  });
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
+  ficheiro = new File([blob], 'contrato-de-namoro.jpg', {type: 'image/jpeg'});
   $('doc').src = URL.createObjectURL(blob);
   ir('fim'); melodia([12, 16, 19, 24]); festejar(4000);
 };
@@ -282,8 +398,10 @@ $('voltar').onclick = () => { ir('festa'); festejar(3000); };
 
 // Arranque
 document.addEventListener('gesturestart', e => e.preventDefault());
+body.addEventListener('scroll', () => { body.scrollTop = body.scrollLeft = 0; });
 const ja = ensaio ? 0 : ler();
 if (ja) { desde = ja; body.classList.add('juntos'); $('festa').querySelector('h1').textContent = 'Olá, namorada.'; $('festa').querySelector('p').textContent = 'Namoramos oficialmente há'; ir('festa'); }
 else ir(ensaio || Date.now() >= ABRE ? 'carta' : 'espera');
-tic();
+tic(); carregarFilme();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

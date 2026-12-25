@@ -32,12 +32,11 @@
   <svg class="costa" viewBox="0 0 430 110" preserveAspectRatio="xMaxYMax slice">
     <path class="c1" d="M430 110V44c-34-4-58 6-84 22-26 15-62 22-104 44Z"/>
     <path class="c2" d="M430 110V72c-30 2-66 16-112 38Z"/>
-    <path class="feixe" d="M383 20 240-6v52Z"/>
-    <path fill="#fff4e4" d="m376 58 4-34h12l4 34Z"/><path fill="#d8384f" d="m378 46 1-9h14l1 9ZM378 24l8-12 8 12Z"/>
-    <circle cx="386" cy="20" r="3" fill="#ffe08a"/>
+    <g id="templo"><circle class="aura" cx="372" cy="24" r="44"/><path class="c1" d="M340 62V34h10v-9h6v-6q0-11 16-14 16 3 16 14v6h6v9h10v28Z"/><path class="c1" d="M371 6V-5h-3v-2h3v-4h2v4h3v2h-3V6ZM342 34v-7q5-7 9 0v7ZM393 34v-7q5-7 9 0v7Z"/><g fill="#ffe08a"><circle cx="372" cy="35" r="5"/><path d="M369 62V50q3-5 6 0v12ZM350 56v-9q2-3 4 0v9ZM390 56v-9q2-3 4 0v9ZM361 17v-5h3v5ZM370.500 16v-5h3v5ZM380 17v-5h3v5Z"/></g><rect x="325" y="-15" width="95" height="85" fill="transparent"/></g>
   </svg>
-  <div class="pontao"></div>
+  <div class="barco"><div class="casco"><span>Maria</span></div>
   <div class="gaivotas">
+    <svg id="gs" class="gaivota amigo" viewBox="-4 -22 128 142"><use href="#gv"/><path fill="#fff" d="M46 14q26-26 54 2l-3 8q-24-12-48 0Z"/><path fill="#1f3b73" d="M49 24q24-14 48-1l7 6q-28-12-54 2Z"/><circle cx="74" cy="10" r="4" fill="#ffd36b"/></svg>
     <svg id="ga" class="gaivota" viewBox="-4 -22 128 142"><g id="gv">
       <path d="M54 100v17m-7 0h15M72 100v17m-7 0h15" stroke="#e8842c" stroke-width="4.5" stroke-linecap="round" fill="none"/>
       <path fill="#fffaf2" d="M6 78c16-4 26-16 32-34C44 24 58 14 74 14c18 0 28 13 28 28 0 12-4 18-4 30 0 22-16 32-38 32-24 0-42-10-54-26Z"/>
@@ -52,7 +51,9 @@
     <svg id="gb" class="gaivota" viewBox="-4 -22 128 142"><use href="#gv"/>
       <path fill="#ff6f86" d="M68 14 52 4c-4 6-4 14-1 20Zm0 0L82 1c5 5 7 12 5 19Z"/><circle cx="68" cy="14" r="5" fill="#d8384f"/>
     </svg>
-  </div>
+    <svg id="gn" class="gaivota amigo" viewBox="-4 -22 128 142"><use href="#gv"/><path fill="#ffc83d" d="M44 58q28 16 58 2l2 12q-32 14-64-1Z"/><path fill="#f0a92a" d="m48 68-10 22 14-3 8-15Z"/><path fill="#241b2c" d="M72 30h25q1 14-11 14-13 0-14-14ZM72 30l-18 2v-3l18-3Z"/></svg>
+  </div></div>
+  <div id="balao"></div>
 </div>
 <canvas id="fogo" aria-hidden="true"></canvas>
 <button id="som" aria-label="Som" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button>
@@ -60,9 +61,16 @@
 <main>
 <section id="espera">
   <h1>Ainda não, Maria.</h1>
-  <p>Está aqui uma coisa para ti, mas só abre à meia-noite do dia 1 de janeiro.</p>
+  <p>Está aqui uma coisa para ti, mas só abre no dia 1, às duas da manhã.</p>
   <div id="conta" role="timer"></div>
-  <p class="nota">Não vale a pena perguntar às gaivotas. Elas prometeram.</p>
+  <p class="nota"><b>Pista de hoje:</b> <span id="pista"></span></p>
+  <button class="bt" id="jogar">Dar uns toques na bola</button>
+</section>
+
+<section id="jogo">
+  <div class="placar"><b id="toques">0</b><p id="jogomsg" aria-live="polite">Toca na bola e não a deixes cair ao mar.</p></div>
+  <button id="bola" aria-label="Bola"><svg viewBox="0 0 100 100"><defs><clipPath id="k"><circle cx="50" cy="50" r="48"/></clipPath></defs><circle cx="50" cy="50" r="48" fill="#fffaf2"/><g clip-path="url(#k)"><path fill="#2b1a33" d="m50 32 18 13-7 21H39l-7-21ZM50-6l18 10-8 14H40L32 4ZM102 30l4 26-14 6-10-15 6-16ZM80 98 58 104l4-16 13-9 12 8ZM20 98l22 6-4-16-13-9-12 8ZM-2 30l-4 26 14 6 10-15-6-16Z"/><path d="M50 32V16M68 45l15 2M61 66l13 14M39 66 26 80M32 45l-15 2" stroke="#2b1a33" stroke-width="2.500"/><path fill="#2b0f2a" opacity=".16" d="M100 0v100H20Q92 88 84 14Z"/></g></svg></button>
+  <button class="link" id="sairjogo">Voltar</button>
 </section>
 
 <section id="carta">
@@ -95,13 +103,24 @@
   <button class="bt some" id="reclamar">Reclamar o prémio</button>
 </section>
 
+<section id="filme">
+  <h1>O prémio traz um filme</h1>
+  <button class="cartaz" id="ver" aria-label="Ver o filme"><img src="/cartaz.jpg" alt="A Maria, o Neymar e a trend"><span><svg viewBox="0 0 24 24"><path fill="#fff" d="M8 5v14l12-7Z"/></svg></span></button>
+  <button class="bt" id="ver2">Ver o filme</button>
+  <button class="link" id="saltar">Passar à frente</button>
+</section>
+
 <section id="pergunta">
   <h1>Maria, queres namorar comigo?</h1>
-  <p id="fala" aria-live="polite">Pensa com calma. Sem pressão nenhuma.</p>
+  <p id="fala" aria-live="polite">Pensa com calma. São só quatro gaivotas a olhar.</p>
   <div class="opcoes">
     <button class="bt" id="sim">Sim</button>
     <div id="lugar"><button class="bt claro" id="nao">Não</button></div>
   </div>
+</section>
+
+<section id="var">
+  <div class="cartao ecra"><small>VAR</small><h1 id="vart">A rever o “Sim”…</h1><div class="barra"><i></i></div></div>
 </section>
 
 <section id="festa">
@@ -109,14 +128,15 @@
   <p>As gaivotas já sabiam. Namoramos oficialmente há</p>
   <div id="juntos"></div>
   <button class="bt" id="papelada">Tratar da papelada</button>
+  <button class="link" id="rever">Rever o filme</button>
 </section>
 
 <section id="contrato">
   <div class="cartao papel">
     <h1>Contrato de namoro</h1>
-    <p>Celebrado a 1 de janeiro de 2027 entre a Maria e a pessoa que fez este site.</p>
+    <p id="abertura"></p>
     <ol id="clausulas"></ol>
-    <label>Assina aqui com o dedo, Maria</label>
+    <label id="quem"></label>
     <canvas id="assina"></canvas>
     <div class="linha"><button id="limpar">Apagar</button><button class="bt" id="assinar" disabled>Assinar</button></div>
   </div>
@@ -124,11 +144,12 @@
 
 <section id="fim">
   <h1>Está assinado. Já não há volta a dar.</h1>
-  <img id="doc" alt="Contrato de namoro assinado pela Maria">
-  <button class="bt" id="enviar">Envia-me o contrato</button>
+  <img id="doc" alt="Contrato de namoro assinado">
+  <button class="bt" id="enviar">Guardar ou enviar</button>
   <button class="link" id="voltar">Ver há quanto tempo namoramos</button>
 </section>
 </main>
+<div id="sala" hidden><video id="video" playsinline controls preload="none" poster="/cartaz.jpg"></video><button id="fechar" aria-label="Fechar o filme"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.500" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <script src="/site.js"></script>
 </body>
 </html>
