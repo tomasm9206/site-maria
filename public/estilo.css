@@ -127,3 +127,13 @@ section.aqui{opacity:1;visibility:visible;transform:none;transition-delay:.35s}
 @media(max-height:600px){#espera{gap:9px;padding-top:calc(env(safe-area-inset-top) + 34px)}#espera h1{font-size:33px}#espera .bt{min-height:46px}#pergunta h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){.estrela{display:none}}
 body{overflow:clip}[data-cena=festa] .link{color:#5a1230;font-weight:700}
+
+.par2{display:flex;gap:10px}.par2 .bt{display:flex;align-items:center;gap:7px;padding:0 20px;font-size:17px;white-space:nowrap}.par2 svg{width:18px;margin-left:-4px}#espera .creme{background:var(--creme);color:#b11f3e}
+#login{gap:clamp(8px,1.900dvh,18px);padding-bottom:calc(var(--chao)*.8)}#login h1{font-size:clamp(26px,7.900vw,36px)}#login p{min-height:2.900em}
+#pontos{display:flex;gap:14px}#pontos i{width:15px;height:15px;border-radius:50%;border:2px solid #fff}#pontos i.cheio{background:#fff}.nao{animation:nao .4s}@keyframes nao{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#teclas{display:grid;grid-template-columns:repeat(3,clamp(74px,22vw,92px));gap:9px}#teclas button{height:clamp(44px,7.600dvh,62px);border-radius:16px;background:var(--creme);color:var(--tinta);font:400 25px/1 Caprasimo,serif;box-shadow:0 4px 0 #0b1a3f80}#teclas button:active{transform:translateY(3px);box-shadow:none}
+#olhon{font:400 110px/1 Caprasimo,serif;font-variant-numeric:tabular-nums}
+#camara{position:absolute;width:1px;height:1px;opacity:0}#tirar{position:relative;display:flex;align-items:center;background:var(--creme);color:#b11f3e;box-shadow:0 5px 0 #8b1833}#tirar:focus-within{outline:3px solid #fff;outline-offset:3px}
+#fotov{max-width:72vw;max-height:32dvh;border:7px solid var(--creme);border-radius:10px;transform:rotate(-1.500deg);object-fit:cover}#foto{gap:12px}#foto h1{font-size:clamp(28px,8.500vw,40px)}
+[data-cena=foto] #coracao{opacity:0}
+[data-cena=foto] .link{color:#5a1230;font-weight:700}

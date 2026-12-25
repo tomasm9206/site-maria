@@ -1,5 +1,5 @@
 // Guarda o site no telemóvel: depois de aberto uma vez com rede, funciona sem ela.
-const C = 'maria-2', PESADOS = ['/filme.mp4', '/foto.jpg', '/cartaz.jpg', '/caprasimo.woff2', '/figtree.woff2', '/icone.png'];
+const C = 'maria-3', PESADOS = ['/filme.mp4', '/foto.jpg', '/cartaz.jpg', '/caprasimo.woff2', '/figtree.woff2', '/icone.png'];
 const LEVES = ['/', '/site.js', '/estilo.css'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => Promise.all([...LEVES, ...PESADOS].map(u => c.add(new Request(u, {cache: 'reload'})).catch(() => {}))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));

@@ -3,6 +3,8 @@
 const FOTO = '/foto.jpg'; // cifrada no repositório; ver decifrar.mjs
 const ANO_NOVO = Date.UTC(2027, 0, 1, 0, 0, 0); // meia-noite em Portugal continental
 const ABRE = Date.UTC(2027, 0, 1, 2, 0, 0); // às 2 da manhã
+// O código não está aqui: só uma versão cifrada, que não se consegue ler
+const CODIGO = {sal: 'e9780c793ec98fc3baf60ad57efa51fe', hash: '461c1bc14c7657f96b6b4377b0c9ea178bcb07616255f86ef057b9298e5c711c'};
 const ABERTURA = 'Celebrado a 1 de janeiro de 2027, num barco em Viana do Castelo, entre a Maria e o Tomás.';
 const CLAUSULAS = [
   'O Tomás atende o telemóvel, mesmo que esteja a jogar com o Neymar.',
@@ -26,15 +28,24 @@ const FUGAS = [
 ];
 const PISTAS = { // por dia do mês
   25: 'cabe num telemóvel, mas não é um jogo.', 26: 'não é um pónei. Lamento.', 27: 'vai haver gaivotas. E um barco.',
-  28: 'há um filme. E não é o “Verity”.', 29: 'o Neymar aparece. Mais ou menos.', 30: 'vais precisar do dedo indicador.',
-  31: 'é esta noite. Leva o telemóvel carregado.', 1: 'está quase. Fica perto do Tomás.'
+  28: 'há uma raspadinha. E não dá dinheiro.', 29: 'há coisas que só se dizem ao ouvido.', 30: 'vais precisar do dedo indicador.',
+  31: 'é esta noite. Leva o telemóvel carregado.', 1: 'é preciso um código. Só o Tomás é que o sabe.'
 };
 const CONVERSA = {
-  gs: ['Sandro', 'Eu sei de uma coisa. Mas não digo.', 'Alguém trouxe comida para o barco?', 'Quem manda no barco sou eu. Mais ou menos.'],
-  ga: ['Tomás', 'Não posso dizer nada, Maria.', 'Estou a treinar para jogar com o Neymar.', 'Se me ligares, desta vez atendo.', 'Não insistas. Sou uma gaivota séria.'],
+  ga: ['Tomás', 'Não posso dizer nada, Maria.', 'Já viste o filme? O golo foi mesmo assim.', 'Estou a treinar para jogar com o Neymar.', 'Se me ligares, desta vez atendo.', 'Não insistas. Sou uma gaivota séria.'],
   gb: ['Maria', 'Esta sou eu? Que gira.', 'Estou de trombas. Mas é a brincar.', 'Temos de tirar mais fotos.'],
-  gn: ['Ângela', 'Sandro quase contou. Levou uma bicada.', 'Eu não vi nada e não ouvi nada.', 'Óculos de sol às duas da manhã? Claro.']
+  gn: ['Ângela', 'Seja o que for que Sandro disse, é mentira.', 'Sandro diz que sim? Então é não.', 'Eu, contradizer? Não contradigo nada.']
 };
+const DISCUSSAO = [ // Sandro diz, Ângela contradiz
+  ['Quero fumar ganza.', 'Não queres nada. Queres é uma sopa e cama.'],
+  ['Alguém tem mortalhas?', 'Ninguém tem. E tu também não precisas.'],
+  ['Trouxeram whiskey?', 'Trouxemos água. Com gás, que é dia de festa.'],
+  ['Quem manda neste barco sou eu.', 'Não mandas nada. Nem sabes onde está o travão.'],
+  ['Os barcos não têm travão.', 'Têm, têm. Chama-se Viana.'],
+  ['Eu sei o que vai acontecer às duas.', 'Não sabes. E se sabes, cala-te.'],
+  ['Está frio.', 'Está calor.'],
+  ['Pronto, tens razão.', 'Não tenho nada!']
+];
 const IMAGENS = [
   ['🥐', '#ffd9a0', 'É um croissant. Estaladiço, mas não.'], ['🐈', '#ffc2b8', 'O gato também acha que sim. Mas não.'], ['🌵', '#d5e6b0', 'Bonito, sim. Mas picava nos abraços.'],
   ['🐙', '#f9b8c4', 'Oito braços e nenhum és tu.'], ['🧦', '#c9def0', 'Isso é uma meia. A outra desapareceu.'], ['🪞', '#ffe79c', ''],
@@ -45,7 +56,7 @@ const IMAGENS = [
 const $ = id => document.getElementById(id), body = document.body;
 const ensaio = new URLSearchParams(location.search).has('ensaio');
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const CEU = {espera: 0, jogo: 0, filme: 2, var: 3, carta: 0, robo: 1, raspa: 2, pergunta: 3, festa: 3, contrato: 3, fim: 3};
+const CEU = {espera: 0, login: 0, olhos: 1, foto: 3, jogo: 0, var: 3, carta: 0, robo: 1, raspa: 2, pergunta: 3, festa: 3, contrato: 3, fim: 3};
 const CORES = ['#0b1a3f', '#1b2a5c', '#51285c', '#96264f'];
 let atual, desde = 0;
 const ler = () => { try { return +localStorage.getItem('sim') || 0; } catch { return 0; } };
@@ -93,7 +104,7 @@ function relogio(el, ms) {
   v.forEach(([n, a, b], i) => { const c = el.children[i].children; c[0].textContent = n; c[1].textContent = n === 1 ? a : b; });
 }
 function tic() {
-  if (atual === 'espera' || atual === 'jogo') { const f = ABRE - Date.now(); f <= 0 ? ir('carta') : relogio($('conta'), f + 999); anoNovo(); }
+  if (atual === 'espera' || atual === 'jogo') { const f = ABRE - Date.now(); f <= 0 ? ir('login') : relogio($('conta'), f + 999); anoNovo(); }
   if (desde) relogio($('juntos'), Date.now() - desde);
 }
 setInterval(tic, 250);
@@ -108,15 +119,25 @@ function anoNovo() {
   if (!entrou) { entrou = true; $('espera').querySelector('h1').textContent = 'Feliz 2027, Maria!'; $('espera').querySelector('p').textContent = 'Falta só mais uma coisa. E não são as passas.'; }
   if (atual === 'espera' && Date.now() > foguetes) { foguetes = Date.now() + 14000; festejar(5000); }
 }
-const vezes = {}; let fecha;
-for (const id in CONVERSA) $(id).addEventListener('click', () => {
-  const [nome, ...f] = CONVERSA[id], n = vezes[id] = (vezes[id] ?? -1) + 1, b = $('balao'), r = $(id).getBoundingClientRect();
-  b.innerHTML = '<small></small><span></span>'; b.children[0].textContent = nome; b.children[1].textContent = f[n % f.length];
+const vezes = {}, TOM = {gs: -5, ga: 0, gb: 7, gn: 4}; let fecha, resposta, deixa = 0;
+function diz(id, nome, texto, ms = 3200) {
+  const b = $('balao'), r = $(id).getBoundingClientRect();
+  b.innerHTML = '<small></small><span></span>'; b.children[0].textContent = nome; b.children[1].textContent = texto;
   const x = Math.max(10, Math.min(innerWidth - b.offsetWidth - 10, r.left + r.width / 2 - b.offsetWidth / 2));
   b.style.left = x + 'px'; b.style.bottom = innerHeight - r.top + 8 + 'px'; b.classList.add('aqui');
   $(id).classList.remove('salta'); void b.offsetWidth; $(id).classList.add('salta');
-  nota(tom({gs: -5, ga: 0, gb: 7, gn: 4}[id]), 0, .15); nota(tom({gs: -3, ga: 2, gb: 11, gn: 5}[id]), .1, .2);
-  clearTimeout(fecha); fecha = setTimeout(() => b.classList.remove('aqui'), 3200);
+  nota(tom(TOM[id]), 0, .15); nota(tom(TOM[id] + 2), .1, .2);
+  clearTimeout(fecha); fecha = setTimeout(() => b.classList.remove('aqui'), ms);
+}
+for (const id in CONVERSA) $(id).addEventListener('click', () => {
+  clearTimeout(resposta);
+  const [nome, ...f] = CONVERSA[id], n = vezes[id] = (vezes[id] ?? -1) + 1;
+  diz(id, nome, f[n % f.length]);
+});
+$('gs').addEventListener('click', () => {
+  clearTimeout(resposta);
+  const [a, b] = DISCUSSAO[deixa++ % DISCUSSAO.length];
+  diz('gs', 'Sandro', a); resposta = setTimeout(() => atual === 'espera' && diz('gn', 'Ângela', b, 3800), 1700);
 });
 document.querySelector('.ceu').addEventListener('click', e => {
   if (atual !== 'espera') return;
@@ -125,7 +146,7 @@ document.querySelector('.ceu').addEventListener('click', e => {
 });
 // Segredo do Tomás: ficar 3 segundos com o dedo em Santa Luzia abre tudo antes da hora
 let segredo; const templo = $('templo');
-templo.addEventListener('pointerdown', () => { if (atual === 'espera') segredo = setTimeout(() => { melodia([0, 7, 12]); ir('carta'); }, 3000); });
+templo.addEventListener('pointerdown', () => { if (atual === 'espera') segredo = setTimeout(() => { melodia([0, 7, 12]); ir('login'); }, 3000); });
 for (const e of ['pointerup', 'pointerleave', 'pointercancel']) templo.addEventListener(e, () => clearTimeout(segredo));
 
 let bx, by, vx, vy, rot, vivo = false, toques = 0, tj;
@@ -164,7 +185,6 @@ function joga(t) {
 // Filme: guardado em memória para não depender da rede no barco
 let fita;
 const carregarFilme = () => fetch('/filme.mp4').then(r => r.ok ? r.blob() : Promise.reject()).then(b => fita = URL.createObjectURL(b)).catch(() => {});
-let visto = false;
 function verFilme() {
   const v = $('video'); if (!v.src || (fita && !v.src.startsWith('blob'))) v.src = fita || '/filme.mp4';
   $('sala').hidden = false; v.currentTime = 0; v.play().catch(() => {});
@@ -172,13 +192,54 @@ function verFilme() {
 function fecharFilme() {
   $('video').pause(); $('sala').hidden = true;
   if (document.fullscreenElement) document.exitFullscreen?.();
-  if (atual === 'filme') { visto = true; $('ver2').textContent = 'Continuar'; $('saltar').textContent = 'Ver outra vez'; }
 }
 $('video').onended = fecharFilme; $('fechar').onclick = fecharFilme;
 $('ver').onclick = $('rever').onclick = verFilme;
-$('ver2').onclick = () => visto ? perguntar() : verFilme();
-$('saltar').onclick = () => visto ? verFilme() : perguntar();
 const perguntar = () => { ir('pergunta'); melodia([0, 7, 4], .3, 1.4); };
+
+// Código
+const ERROS = ['Errado. Sandro diz que é 123456. Ângela diz que não é.', 'Errado outra vez. O Tomás está mesmo aí ao lado?', 'Também não. Experimenta fazer-lhe olhinhos.', 'Não. Um beijinho costuma desbloquear isto.', 'Sandro diz que quase acertaste. Ângela diz que nem perto.'];
+let cod = '', erros = 0, ocupado = false;
+$('teclas').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}"${k === '⌫' ? ' aria-label="Apagar"' : ''}>${k}</button>`).join('');
+function pontos() { [...$('pontos').children].forEach((p, i) => p.classList.toggle('cheio', i < cod.length)); $('pontos').setAttribute('aria-label', cod.length + ' de 6 números'); }
+async function conferir(c) {
+  const hex = h => new Uint8Array(h.match(/../g).map(b => parseInt(b, 16)));
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits']);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: hex(CODIGO.sal), iterations: 400000}, k, 256));
+  return hex(CODIGO.hash).every((v, i) => v === b[i]);
+}
+async function tecla(k) {
+  if (ocupado || atual !== 'login') return;
+  if (k === '⌫') cod = cod.slice(0, -1); else { cod += k; nota(tom(+k), 0, .12); }
+  pontos(); if (cod.length < 6) return;
+  ocupado = true;
+  try {
+    if (await conferir(cod)) { $('loginmsg').textContent = 'Está certo!'; melodia([0, 4, 7, 12]); setTimeout(() => ir('olhos'), 700); }
+    else {
+      $('loginmsg').textContent = ERROS[erros++ % ERROS.length]; melodia([-5, -8], .1, .25);
+      $('pontos').classList.remove('nao'); void body.offsetWidth; $('pontos').classList.add('nao');
+    }
+  } catch { $('loginmsg').textContent = 'Este browser não conseguiu confirmar o código. Abre o link no Safari.'; }
+  setTimeout(() => { cod = ''; pontos(); ocupado = false; }, 500);
+}
+$('teclas').onclick = e => { const b = e.target.closest('button'); if (b) tecla(b.dataset.k); };
+document.addEventListener('keydown', e => { if (/^\d$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('⌫'); });
+
+// Dez segundos a olhar um para o outro
+let olhou = false;
+$('olhar').onclick = () => {
+  if (olhou) return ir('carta');
+  let n = 10; $('olhar').classList.add('some'); $('olhon').hidden = false; $('olhon').textContent = n; $('olhot').textContent = 'Olhos nele. Não aqui.';
+  const t = setInterval(() => {
+    n--; $('olhon').textContent = n; nota(tom(n > 3 ? 0 : 7), 0, .3, .06);
+    if (n === 6) $('olhop').textContent = 'Ângela diz que te estás a rir. Sandro diz que não.';
+    if (n === 3) $('olhop').textContent = 'Está quase. Aguenta.';
+    if (n > 0) return;
+    clearInterval(t); olhou = true; melodia([0, 4, 7, 12]);
+    $('olhon').hidden = true; $('olhot').textContent = 'Riste-te. Eu vi.'; $('olhop').textContent = 'Não faz mal. Foi por isso que o Tomás fez isto tudo.';
+    $('olhar').textContent = 'Continuar'; $('olhar').classList.remove('some');
+  }, 1000);
+};
 
 // Carta
 let aberta = false;
@@ -244,7 +305,7 @@ function pintar() {
 function coracao(x, cx, cy, s) {
   x.beginPath(); x.moveTo(cx, cy + s); x.bezierCurveTo(cx - s * 1.5, cy, cx - s * .8, cy - s, cx, cy - s * .25); x.bezierCurveTo(cx + s * .8, cy - s, cx + s * 1.5, cy, cx, cy + s); x.fill();
 }
-$('reclamar').onclick = () => ir('filme');
+$('reclamar').onclick = perguntar;
 
 // O botão que foge
 let fugas = 0, rendido = false, ultima = 0;
@@ -327,7 +388,16 @@ function quadro(t) {
 
 // Contrato
 $('clausulas').innerHTML = CLAUSULAS.map(c => `<li>${c}</li>`).join('');
-$('papelada').onclick = () => ir('contrato');
+$('papelada').onclick = () => ir('foto');
+let primeira = null; // a foto nunca sai do telemóvel
+$('camara').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const im = new Image(); im.src = URL.createObjectURL(f);
+  try { await im.decode(); } catch { $('fotop').textContent = 'Esta foto não abriu. Tenta outra vez.'; return; }
+  primeira = im; $('fotov').src = im.src; $('fotov').hidden = false;
+  $('fotop').textContent = 'Ficaram tão bem. Nem o Neymar.'; $('tirar').firstChild.data = 'Tirar outra'; $('semfoto').textContent = 'Fica esta. Vamos assinar'; melodia([7, 12, 16]);
+};
+$('semfoto').onclick = () => ir('contrato');
 $('abertura').textContent = ABERTURA;
 let tracos = [], vez = 0, assinaturas = [];
 function prepararAssinatura() {
@@ -369,11 +439,16 @@ $('assinar').onclick = async () => {
     return y;
   };
   c.width = 1080; const y = corpo(); // primeira passagem só para medir
-  c.height = y + Math.ceil(quem.length / 2) * 250 + 70;
+  c.height = y + Math.ceil(quem.length / 2) * 250 + 70 + (primeira ? 760 : 0);
   x.fillStyle = '#d8384f'; x.fillRect(0, 0, 1080, c.height);
   x.fillStyle = '#fff6ea'; x.beginPath(); x.roundRect ? x.roundRect(36, 36, 1008, c.height - 72, 40) : x.rect(36, 36, 1008, c.height - 72); x.fill();
   if (foto) { const q = 936 / 530, r = foto.width / foto.height, fw = r > q ? foto.height * q : foto.width, fh = fw / q; x.drawImage(foto, (foto.width - fw) / 2, (foto.height - fh) * .35, fw, fh, 72, 72, 936, 530); }
   corpo();
+  if (primeira) {
+    const p = primeira, q = 936 / 660, r = p.naturalWidth / p.naturalHeight, fw = r > q ? p.naturalHeight * q : p.naturalWidth, fh = fw / q, py = c.height - 72 - 730;
+    x.drawImage(p, (p.naturalWidth - fw) / 2, (p.naturalHeight - fh) * .4, fw, fh, 72, py, 936, 660);
+    x.fillStyle = '#3b1526'; x.font = '600 32px Figtree'; x.fillText('A primeira foto. 01.01.2027', 96, py + 710);
+  }
   quem.forEach(([nome, papel, ts], i) => {
     const px = 96 + (i % 2) * 464, base = y + 160 + (i >> 1) * 250, ps = ts.flat();
     const x0 = Math.min(...ps.map(p => p[0])), x1 = Math.max(...ps.map(p => p[0])), y0 = Math.min(...ps.map(p => p[1])), y1 = Math.max(...ps.map(p => p[1]));
@@ -401,7 +476,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 body.addEventListener('scroll', () => { body.scrollTop = body.scrollLeft = 0; });
 const ja = ensaio ? 0 : ler();
 if (ja) { desde = ja; body.classList.add('juntos'); $('festa').querySelector('h1').textContent = 'Olá, namorada.'; $('festa').querySelector('p').textContent = 'Namoramos oficialmente há'; ir('festa'); }
-else ir(ensaio || Date.now() >= ABRE ? 'carta' : 'espera');
+else ir(ensaio || Date.now() >= ABRE ? 'login' : 'espera');
 tic(); carregarFilme();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

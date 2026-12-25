@@ -32,7 +32,7 @@
   <svg class="costa" viewBox="0 0 430 110" preserveAspectRatio="xMaxYMax slice">
     <path class="c1" d="M430 110V44c-34-4-58 6-84 22-26 15-62 22-104 44Z"/>
     <path class="c2" d="M430 110V72c-30 2-66 16-112 38Z"/>
-    <g id="templo"><circle class="aura" cx="372" cy="24" r="44"/><path class="c1" d="M340 62V34h10v-9h6v-6q0-11 16-14 16 3 16 14v6h6v9h10v28Z"/><path class="c1" d="M371 6V-5h-3v-2h3v-4h2v4h3v2h-3V6ZM342 34v-7q5-7 9 0v7ZM393 34v-7q5-7 9 0v7Z"/><g fill="#ffe08a"><circle cx="372" cy="35" r="5"/><path d="M369 62V50q3-5 6 0v12ZM350 56v-9q2-3 4 0v9ZM390 56v-9q2-3 4 0v9ZM361 17v-5h3v5ZM370.500 16v-5h3v5ZM380 17v-5h3v5Z"/></g><rect x="325" y="-15" width="95" height="85" fill="transparent"/></g>
+    <g id="templo"><circle class="aura" cx="372" cy="24" r="44"/><path class="c1" d="M340 62V34h10v-9h6v-6q0-11 16-14 16 3 16 14v6h6v9h10v28Z"/><path class="c1" d="M371 6V-5h-3v-2h3v-4h2v4h3v2h-3V6ZM342 34v-7q5-7 9 0v7ZM393 34v-7q5-7 9 0v7Z"/><g fill="#ffe08a"><circle cx="372" cy="35" r="5"/><path d="M369 62V50q3-5 6 0v12ZM350 56v-9q2-3 4 0v9ZM390 56v-9q2-3 4 0v9ZM361 17v-5h3v5ZM370.500 16v-5h3v5ZM380 17v-5h3v5Z"/></g><rect x="300" y="-15" width="130" height="145" fill="transparent"/></g>
   </svg>
   <div class="barco"><div class="casco"><span>Maria</span></div>
   <div class="gaivotas">
@@ -61,16 +61,30 @@
 <main>
 <section id="espera">
   <h1>Ainda não, Maria.</h1>
-  <p>Está aqui uma coisa para ti, mas só abre no dia 1, às duas da manhã.</p>
+  <p>O Tomás deixou-te um filme para veres já. O resto só abre no dia 1, às duas da manhã.</p>
   <div id="conta" role="timer"></div>
   <p class="nota"><b>Pista de hoje:</b> <span id="pista"></span></p>
-  <button class="bt" id="jogar">Dar uns toques na bola</button>
+  <div class="par2"><button class="bt" id="ver"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8Z"/></svg>Ver o filme</button><button class="bt creme" id="jogar">Jogar à bola</button></div>
 </section>
 
 <section id="jogo">
   <div class="placar"><b id="toques">0</b><p id="jogomsg" aria-live="polite">Toca na bola e não a deixes cair ao mar.</p></div>
   <button id="bola" aria-label="Bola"><svg viewBox="0 0 100 100"><defs><clipPath id="k"><circle cx="50" cy="50" r="48"/></clipPath></defs><circle cx="50" cy="50" r="48" fill="#fffaf2"/><g clip-path="url(#k)"><path fill="#2b1a33" d="m50 32 18 13-7 21H39l-7-21ZM50-6l18 10-8 14H40L32 4ZM102 30l4 26-14 6-10-15 6-16ZM80 98 58 104l4-16 13-9 12 8ZM20 98l22 6-4-16-13-9-12 8ZM-2 30l-4 26 14 6 10-15-6-16Z"/><path d="M50 32V16M68 45l15 2M61 66l13 14M39 66 26 80M32 45l-15 2" stroke="#2b1a33" stroke-width="2.500"/><path fill="#2b0f2a" opacity=".16" d="M100 0v100H20Q92 88 84 14Z"/></g></svg></button>
   <button class="link" id="sairjogo">Voltar</button>
+</section>
+
+<section id="login">
+  <h1>Só com o Tomás ao lado</h1>
+  <p id="loginmsg" aria-live="polite">Olá, Maria. O código só ele é que sabe. Pede-lhe ao ouvido.</p>
+  <div id="pontos" role="img" aria-label="0 de 6 números"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="teclas"></div>
+</section>
+
+<section id="olhos">
+  <h1 id="olhot">Código certo. Agora pousa os olhos no Tomás.</h1>
+  <p id="olhop">São só dez segundos. Sem falar e sem rir.</p>
+  <b id="olhon" hidden></b>
+  <button class="bt" id="olhar">Estou a olhar</button>
 </section>
 
 <section id="carta">
@@ -103,13 +117,6 @@
   <button class="bt some" id="reclamar">Reclamar o prémio</button>
 </section>
 
-<section id="filme">
-  <h1>O prémio traz um filme</h1>
-  <button class="cartaz" id="ver" aria-label="Ver o filme"><img src="/cartaz.jpg" alt="A Maria, o Neymar e a trend"><span><svg viewBox="0 0 24 24"><path fill="#fff" d="M8 5v14l12-7Z"/></svg></span></button>
-  <button class="bt" id="ver2">Ver o filme</button>
-  <button class="link" id="saltar">Passar à frente</button>
-</section>
-
 <section id="pergunta">
   <h1>Maria, queres namorar comigo?</h1>
   <p id="fala" aria-live="polite">Pensa com calma. São só quatro gaivotas a olhar.</p>
@@ -129,6 +136,14 @@
   <div id="juntos"></div>
   <button class="bt" id="papelada">Tratar da papelada</button>
   <button class="link" id="rever">Rever o filme</button>
+</section>
+
+<section id="foto">
+  <h1>Temos de tirar mais fotos então</h1>
+  <p id="fotop">Esta é a primeira a contar. Fica no contrato, com a data de hoje.</p>
+  <img id="fotov" alt="A vossa primeira foto" hidden>
+  <label class="bt" id="tirar">Tirar a foto<input type="file" id="camara" accept="image/*" capture="user"></label>
+  <button class="link" id="semfoto">Passar à frente</button>
 </section>
 
 <section id="contrato">
