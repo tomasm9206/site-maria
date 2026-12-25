@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Para a Maria</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Tens uma carta por abrir.">
+<meta property="og:title" content="Para a Maria">
+<meta property="og:description" content="Tens uma carta por abrir.">
+<meta property="og:image" content="https://para-a-maria.vercel.app/partilha.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1a3f">
+<meta name="format-detection" content="telephone=no,date=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maria">
+<link rel="apple-touch-icon" href="/icone.png">
+<link rel="icon" href="/icone.png">
+<link rel="preload" href="/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body data-ceu="0">
+<div class="ceu" aria-hidden="true"><i></i><i></i><i></i><i></i><div id="estrelas"></div></div>
+<div class="mundo" aria-hidden="true">
+  <div class="sol"></div>
+  <svg class="mar" viewBox="0 0 430 260" preserveAspectRatio="none">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop class="m1" offset="0"/><stop class="m2" offset="1"/></linearGradient></defs>
+    <rect width="430" height="260" fill="url(#g)"/>
+    <g class="brilho" stroke-linecap="round" stroke-width="4"><path d="M165 14h100M185 30h64M150 48h58M226 50h70M176 70h96M130 94h70M232 98h52M160 124h120"/></g>
+  </svg>
+  <svg class="costa" viewBox="0 0 430 110" preserveAspectRatio="xMaxYMax slice">
+    <path class="c1" d="M430 110V44c-34-4-58 6-84 22-26 15-62 22-104 44Z"/>
+    <path class="c2" d="M430 110V72c-30 2-66 16-112 38Z"/>
+    <path class="feixe" d="M383 20 240-6v52Z"/>
+    <path fill="#fff4e4" d="m376 58 4-34h12l4 34Z"/><path fill="#d8384f" d="m378 46 1-9h14l1 9ZM378 24l8-12 8 12Z"/>
+    <circle cx="386" cy="20" r="3" fill="#ffe08a"/>
+  </svg>
+  <div class="pontao"></div>
+  <div class="gaivotas">
+    <svg id="ga" class="gaivota" viewBox="-4 -22 128 142"><g id="gv">
+      <path d="M54 100v17m-7 0h15M72 100v17m-7 0h15" stroke="#e8842c" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path fill="#fffaf2" d="M6 78c16-4 26-16 32-34C44 24 58 14 74 14c18 0 28 13 28 28 0 12-4 18-4 30 0 22-16 32-38 32-24 0-42-10-54-26Z"/>
+      <path fill="#ecd9d3" d="M22 92c30 6 62-2 76-26v6c0 22-16 32-38 32-15 0-28-4-38-12Z"/>
+      <path fill="#8496ab" d="M4 78c24-2 38-20 58-18 16 2 20 20 4 29-20 11-46 5-62-11Z"/><path fill="#33405a" d="M4 78c9 0 16-2 23-6 0 8 3 14 9 21-13-2-24-7-32-15Z"/>
+      <path fill="#f3a127" d="M99 33c9 0 17 4 21 11-7 5-14 6-21 5Z"/><circle cx="112" cy="44" r="2.4" fill="#d8384f"/>
+      <g class="olho"><circle cx="84" cy="36" r="5" fill="#241b2c"/><circle cx="86" cy="34" r="1.7" fill="#fff"/></g>
+      <ellipse cx="83" cy="50" rx="7" ry="4" fill="#f7a3a0"/></g>
+      <path fill="#d8384f" d="m57 17 13-37 17 34c-9-3-20-2-30 3Z"/><path fill="#ffd36b" d="m62 4 5-14 12 9 4 7Z"/><circle cx="70" cy="-18" r="4.5" fill="#fff"/>
+    </svg>
+    <svg id="coracao" viewBox="0 0 32 30"><path fill="#ff4664" d="M16 29C5 20 0 15 0 8.500 0 3.500 4 0 8.500 0 12 0 14.500 2 16 5c1.500-3 4-5 7.500-5C28 0 32 3.500 32 8.500 32 15 27 20 16 29Z"/></svg>
+    <svg id="gb" class="gaivota" viewBox="-4 -22 128 142"><use href="#gv"/>
+      <path fill="#ff6f86" d="M68 14 52 4c-4 6-4 14-1 20Zm0 0L82 1c5 5 7 12 5 19Z"/><circle cx="68" cy="14" r="5" fill="#d8384f"/>
+    </svg>
+  </div>
+</div>
+<canvas id="fogo" aria-hidden="true"></canvas>
+<button id="som" aria-label="Som" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button>
+
+<main>
+<section id="espera">
+  <h1>Ainda não, Maria.</h1>
+  <p>Está aqui uma coisa para ti, mas só abre à meia-noite do dia 1 de janeiro.</p>
+  <div id="conta" role="timer"></div>
+  <p class="nota">Não vale a pena perguntar às gaivotas. Elas prometeram.</p>
+</section>
+
+<section id="carta">
+  <h1>Maria, chegou correio</h1>
+  <button id="envelope" aria-label="Abrir a carta">
+    <span class="fundo"></span>
+    <span class="folha"><b>Olá, Maria.</b>Tenho uma coisa importante para te dizer. Mas primeiro, por razões de segurança, preciso de confirmar que és mesmo tu.</span>
+    <span class="frente"><svg viewBox="0 0 300 190" preserveAspectRatio="none"><path fill="#f6dfc9" d="M0 0 150 105 0 190Z"/><path fill="#f6dfc9" d="M300 0 150 105 300 190Z"/><path fill="#fff1e0" d="M0 190 138 92q12-8 24 0l138 98Z"/></svg></span>
+    <span class="aba"><svg viewBox="0 0 300 120" preserveAspectRatio="none"><path fill="#ffe7d0" d="M0 0h300L164 110q-14 10-28 0Z"/></svg></span>
+    <span class="selo"><svg viewBox="0 0 32 30"><path fill="#ffd9d2" d="M16 29C5 20 0 15 0 8.500 0 3.500 4 0 8.500 0 12 0 14.500 2 16 5c1.500-3 4-5 7.500-5C28 0 32 3.500 32 8.500 32 15 27 20 16 29Z"/></svg></span>
+  </button>
+  <button class="bt" id="abrir">Abrir a carta</button>
+</section>
+
+<section id="robo">
+  <div class="cartao">
+    <div class="topo"><small>Seleciona a imagem com</small><h1>a pessoa mais bonita do mundo</h1></div>
+    <div id="grelha"></div>
+    <p id="robomsg" aria-live="polite">Só há uma resposta certa.</p>
+  </div>
+</section>
+
+<section id="raspa">
+  <h1>Identidade confirmada</h1>
+  <p>Ganhaste uma raspadinha. Usa o dedo.</p>
+  <div class="bilhete">
+    <div class="premio" id="premio"></div>
+    <canvas id="tinta" role="img" aria-label="Raspadinha: passa o dedo para revelar"></canvas>
+  </div>
+  <button class="bt some" id="reclamar">Reclamar o prémio</button>
+</section>
+
+<section id="pergunta">
+  <h1>Maria, queres namorar comigo?</h1>
+  <p id="fala" aria-live="polite">Pensa com calma. Sem pressão nenhuma.</p>
+  <div class="opcoes">
+    <button class="bt" id="sim">Sim</button>
+    <div id="lugar"><button class="bt claro" id="nao">Não</button></div>
+  </div>
+</section>
+
+<section id="festa">
+  <h1>Disseste que sim!</h1>
+  <p>As gaivotas já sabiam. Namoramos oficialmente há</p>
+  <div id="juntos"></div>
+  <button class="bt" id="papelada">Tratar da papelada</button>
+</section>
+
+<section id="contrato">
+  <div class="cartao papel">
+    <h1>Contrato de namoro</h1>
+    <p>Celebrado a 1 de janeiro de 2027 entre a Maria e a pessoa que fez este site.</p>
+    <ol id="clausulas"></ol>
+    <label>Assina aqui com o dedo, Maria</label>
+    <canvas id="assina"></canvas>
+    <div class="linha"><button id="limpar">Apagar</button><button class="bt" id="assinar" disabled>Assinar</button></div>
+  </div>
+</section>
+
+<section id="fim">
+  <h1>Está assinado. Já não há volta a dar.</h1>
+  <img id="doc" alt="Contrato de namoro assinado pela Maria">
+  <button class="bt" id="enviar">Envia-me o contrato</button>
+  <button class="link" id="voltar">Ver há quanto tempo namoramos</button>
+</section>
+</main>
+<script src="/site.js"></script>
+</body>
+</html>
