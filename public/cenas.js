@@ -426,7 +426,11 @@ let vela; document.addEventListener('click', async () => { // o ecrã não se ap
   if (cena === 'espera' || vela) return;
   try { vela = await navigator.wakeLock.request('screen'); vela.addEventListener('release', () => vela = null); } catch {}
 });
-let largura = innerWidth; addEventListener('resize', () => { if (innerWidth !== largura) { largura = innerWidth; cena === 'marias' ? contarMarias() : pintarCeu(); } });
+let largura = innerWidth; addEventListener('resize', () => { // só interessa quando se roda o telemóvel
+  if (innerWidth === largura) return; largura = innerWidth;
+  if (cena === 'marias') contarMarias(); else pintarCeu();
+  if (cena === 'raspa' && !raspada) pintar(); if (cena === 'assinatura') prepararAssinatura();
+});
 { // o QR do contrato traz a hora do “sim”
   const q = parseInt(new URLSearchParams(location.search).get('sim'), 36) * 1000;
   if (q > Date.UTC(2026, 11, 31) && q <= Date.now() && !+ler('sim')) { guardar('sim', q); guardar('qr', 1); }

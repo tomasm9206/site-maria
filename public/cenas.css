@@ -152,7 +152,12 @@ section.aqui{opacity:1;visibility:visible;transform:none;transition-delay:.35s}
 
 #sala{position:fixed;inset:0;background:#0d0410;z-index:20}#sala video{width:100%;height:100%;object-fit:contain}#fechar{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;width:44px;height:44px;border-radius:50%;background:#0d0410a0}#fechar svg{width:24px;display:block;margin:auto}
 
-@media(max-height:600px){
+/* telemóvel deitado: não cabe */
+@media(orientation:landscape) and (max-height:480px){
+  main,#aviso,#balao,#traco{opacity:0;pointer-events:none!important}main *{pointer-events:none!important}
+  body:after{content:"Põe o telemóvel ao alto. As gaivotas estão a enjoar.";position:absolute;inset:0 20% 48%;display:grid;place-items:center;text-align:center;font:400 27px/1.15 Caprasimo,serif;text-wrap:balance;text-shadow:0 2px 14px #050828}
+}
+@media(max-height:600px) and (orientation:portrait){
   #espera{gap:9px;padding-top:calc(env(safe-area-inset-top) + 34px)}#espera h1{font-size:32px}#espera .bt{min-height:46px}
   #pergunta h1{font-size:40px}#raspa h1{font-size:24px}#marias h1{font-size:33px}#mariasp{font-size:15px;margin-top:6px}#festa{padding-top:calc(env(safe-area-inset-top) + 26px);gap:8px}#festa h1{font-size:29px}#festa .bt{min-height:46px}
 }

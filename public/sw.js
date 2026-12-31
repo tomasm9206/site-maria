@@ -1,7 +1,7 @@
 // Guarda o site no telemóvel: depois de aberto uma vez com rede, funciona sem ela.
 // Cada versão tem a sua gaveta (C) e é sempre servida inteira, para nunca misturar ficheiros de duas versões.
 // Ao mudar qualquer ficheiro, muda o número. Se mudar o filme, a foto ou o cartaz, dá-lhes também outro nome.
-const C = 'maria-4';
+const C = 'maria-5';
 const PECAS = ['/', '/mundo.css', '/cenas.css', '/textos.js', '/ceu.js', '/coracao.js', '/mundo.js', '/qr.js', '/contrato.js', '/cenas.js', '/barra.png', '/icone.png', '/caprasimo.woff2', '/figtree.woff2', '/aurore.woff2'];
 const GRANDES = ['/filme.mp4', '/foto.jpg', '/cartaz.jpg']; // copiados da versão anterior; se faltarem, a página vai buscá-los
 self.addEventListener('install', e => {
