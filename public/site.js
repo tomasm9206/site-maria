@@ -1,3 +1,4 @@
+// Versão antiga. Só serve telemóveis que ainda a tenham guardada (ver README). A atual é cenas.js.
 {
 // ───── O que podes mudar ─────
 const FOTO = '/foto.jpg'; // cifrada no repositório; ver decifrar.mjs
@@ -267,7 +268,7 @@ $('grelha').onclick = ev => {
 const gaivota = id => { const s = $(id).cloneNode(true); s.removeAttribute('id'); s.removeAttribute('class'); s.querySelector('#gv')?.removeAttribute('id'); return s; };
 const desenho = () => { const p = document.createElement('div'); p.className = 'par'; p.append(gaivota('ga'), gaivota('gb')); return p; };
 { const im = new Image(); im.alt = 'A Maria e o Tomás'; im.draggable = false; im.onerror = () => im.replaceWith(desenho()); im.src = FOTO; $('premio').append(im); }
-$('premio').insertAdjacentHTML('beforeend', '<strong>Prémio: o Tomás. Não se troca por Neymares.</strong>');
+$('premio').insertAdjacentHTML('beforeend', '<strong>Saiu-te o Tomás. Não aceitamos devoluções.</strong>');
 
 function preparar(c) {
   const d = Math.min(devicePixelRatio || 1, 3), w = c.offsetWidth, h = c.offsetHeight, x = c.getContext('2d');

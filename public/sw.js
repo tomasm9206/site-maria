@@ -1,18 +1,26 @@
 // Guarda o site no telemóvel: depois de aberto uma vez com rede, funciona sem ela.
-const C = 'maria-3', PESADOS = ['/filme.mp4', '/foto.jpg', '/cartaz.jpg', '/caprasimo.woff2', '/figtree.woff2', '/icone.png'];
-const LEVES = ['/', '/site.js', '/estilo.css'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => Promise.all([...LEVES, ...PESADOS].map(u => c.add(new Request(u, {cache: 'reload'})).catch(() => {}))))); });
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+// Cada versão tem a sua gaveta (C) e é sempre servida inteira, para nunca misturar ficheiros de duas versões.
+// Ao mudar qualquer ficheiro, muda o número. Se mudar o filme, a foto ou o cartaz, dá-lhes também outro nome.
+const C = 'maria-4';
+const PECAS = ['/', '/mundo.css', '/cenas.css', '/textos.js', '/ceu.js', '/coracao.js', '/mundo.js', '/qr.js', '/contrato.js', '/cenas.js', '/barra.png', '/icone.png', '/caprasimo.woff2', '/figtree.woff2', '/aurore.woff2'];
+const GRANDES = ['/filme.mp4', '/foto.jpg', '/cartaz.jpg']; // copiados da versão anterior; se faltarem, a página vai buscá-los
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil((async () => {
+    const c = await caches.open(C);
+    await Promise.all(PECAS.map(async u => { const r = await fetch(new Request(u, {cache: 'reload'})); if (!r.ok) throw Error(u); await c.put(u, r); }));
+    await Promise.all(GRANDES.map(async u => { const r = await caches.match(u); if (r) await c.put(u, r); }));
+  })());
+});
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C && n !== 'memorias').map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || e.request.headers.has('range')) return;
-  const chave = e.request.mode === 'navigate' ? '/' : u.pathname;
-  const rede = () => fetch(e.request).then(r => { if (r.status === 200) { const k = r.clone(); caches.open(C).then(c => c.put(chave, k)); } return r; });
-  if (PESADOS.includes(chave)) return e.respondWith(caches.match(chave).then(r => r || rede()));
-  // Primeiro a rede; ao fim de 3 segundos, ou sem rede, o que está guardado
+  const chave = e.request.mode === 'navigate' && !u.pathname.includes('.') ? '/' : u.pathname;
   e.respondWith((async () => {
-    const g = await caches.match(chave), r = rede();
-    if (!g) return r;
-    return Promise.race([r.catch(() => g), new Promise(ok => setTimeout(() => ok(g), 3000))]);
+    const g = await caches.match(chave); if (g) return g;
+    const r = await fetch(e.request);
+    if (r.status === 200) { const k = r.clone(); e.waitUntil(caches.open(C).then(c => c.put(chave, k))); }
+    return r;
   })());
 });

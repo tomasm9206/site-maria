@@ -1,1 +1,10 @@
-{"framework": null, "installCommand": "", "buildCommand": "node decifrar.mjs", "outputDirectory": "public", "headers": [{"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow, noimageindex"}]}]}
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node decifrar.mjs",
+  "outputDirectory": "public",
+  "headers": [
+    {"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow, noimageindex"}]},
+    {"source": "/(.*).pkpass", "headers": [{"key": "Content-Type", "value": "application/vnd.apple.pkpass"}]}
+  ]
+}
