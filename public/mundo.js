@@ -61,9 +61,10 @@ function cadente(x, y) {
 const LAMPADAS = 12, TINTAS = ['#ffd36b', '#ff6b7f', '#fff0c8', '#6fc3ff', '#8fe08a'];
 $('lampadas').innerHTML = TINTAS.map((c, i) => `<radialGradient id="h${i}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".3" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('') + Array.from({length: LAMPADAS}, (_, i) => {
   const q = i / 6 | 0, t = (i % 6 + .5) / 6, x = q * 215 + 215 * t, y = 16 + 100 * t * (1 - t), cor = TINTAS[i % 5];
-  return `<g class="lamp"><circle class="halo" cx="${x}" cy="${y + 7}" r="19" fill="url(#h${i % 5})" style="animation-delay:-${i * .6 % 3}s"/><path d="M${x - 1.8} ${y - .5}h3.600v3.500h-3.600Z" fill="#0d1230"/><ellipse cx="${x}" cy="${y + 7}" rx="3.900" ry="4.900" fill="${cor}"/><circle cx="${x - 1.2}" cy="${y + 5.4}" r="1.200" fill="#fff" opacity=".85"/></g>`;
+  return `<g class="lamp" style="--i:${i}"><circle class="halo" cx="${x}" cy="${y + 7}" r="19" fill="url(#h${i % 5})" style="animation-delay:-${i * .6 % 3}s"/><path d="M${x - 1.8} ${y - .5}h3.600v3.500h-3.600Z" fill="#0d1230"/><ellipse cx="${x}" cy="${y + 7}" rx="3.900" ry="4.900" fill="${cor}"/><circle cx="${x - 1.2}" cy="${y + 5.4}" r="1.200" fill="#fff" opacity=".85"/></g>`;
 }).join('');
-const acender = n => document.querySelectorAll('.lamp').forEach((l, i) => l.classList.toggle('acesa', i < n));
+// espera por um fotograma, para que ao abrir o site se vejam acender uma a uma
+const acender = n => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.lamp').forEach((l, i) => l.classList.toggle('acesa', i < n))));
 
 // ───── Som: uma pequena caixa de música com eco ─────
 let ac, saida, eco, som = true;

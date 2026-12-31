@@ -66,7 +66,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .luzes{position:absolute;left:0;bottom:calc(100% - 3px);width:100%;height:calc(var(--chao)*.68);overflow:visible}
 .mastro{fill:#8a4a3a}.bandeira{fill:#d3324b;transform-origin:216px 10px;animation:bandeira 2.200s infinite ease-in-out alternate}@keyframes bandeira{from{transform:skewY(-5deg) scaleX(.95)}to{transform:skewY(6deg) scaleX(1.080)}}
 .fio{fill:none;stroke:#0d1230;stroke-width:1.500;opacity:.75}
-.lamp{opacity:.32;transition:opacity .8s}.lamp .halo{opacity:0;transition:opacity .8s}.lamp.acesa{opacity:1}.lamp.acesa .halo{opacity:.9;animation:tremula 3s infinite ease-in-out alternate}
+.lamp{opacity:.32;transition:opacity .5s calc(.4s + var(--i)*.13s)}.lamp .halo{visibility:hidden}.lamp.acesa{opacity:1}.lamp.acesa .halo{visibility:visible;transition:visibility 0s calc(.4s + var(--i)*.13s);opacity:.9;animation:tremula 3s infinite ease-in-out alternate}
 @keyframes tremula{from{opacity:.55}to{opacity:1}}
 .gaivotas{position:absolute;left:0;right:0;bottom:calc(100% - 4px);display:flex;justify-content:center;align-items:flex-end}
 .gaivota{width:min(var(--chao)*.44,20vw);overflow:visible;transition:transform 1.300s cubic-bezier(.4,1.500,.5,1)}

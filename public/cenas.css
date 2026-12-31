@@ -1,8 +1,8 @@
 /* peças comuns */
 h1{font:400 clamp(32px,9.600vw,46px)/1.06 Caprasimo,Georgia,serif;margin:0;text-wrap:balance;text-shadow:0 2px 14px #05082866}
 p{margin:0;max-width:32ch;text-wrap:balance}
-section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(10px,2.200dvh,20px);padding:calc(env(safe-area-inset-top) + 52px) 22px calc(var(--chao) + 14px);opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .5s,transform .5s,visibility .5s;max-width:520px;margin:auto}
-section.aqui{opacity:1;visibility:visible;transform:none;transition-delay:.35s}
+section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(10px,2.200dvh,20px);padding:calc(env(safe-area-inset-top) + 52px) 22px calc(var(--chao) + 14px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;max-width:520px;margin:auto}
+section.aqui{opacity:1;visibility:visible;transition-delay:.35s}
 .bt{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--verm);color:#fff;font-weight:700;font-size:18px;min-height:52px;padding:0 28px;border-radius:26px;box-shadow:0 5px 0 #8b1833,0 12px 24px #05082855;transition:transform .15s,box-shadow .15s,opacity .4s}
 .bt:before{content:"";position:absolute;inset:5px;border:1.500px dashed currentColor;border-radius:inherit;opacity:.42;pointer-events:none}
 .bt svg{width:18px;margin-left:-4px;flex:none}

@@ -127,11 +127,24 @@ function joga(t) {
 }
 
 // ───── Filme: guardado no telemóvel para não depender da rede no barco ─────
-let fita;
-function verFilme() {
-  const v = $('video'); if (!v.src || (fita && !v.src.startsWith('blob'))) v.src = fita || '/filme.mp4';
-  calar(); $('sala').hidden = false; v.currentTime = 0; v.play().catch(() => {});
+let fita, guardado, encravado = 0, ia = 0; const falharam = new Set();
+// Por ordem: a cópia guardada, a rede e a cópia em memória. Se uma falhar ou encravar, passa à seguinte e continua onde ia
+const fontes = () => [guardado && '/filme-guardado.mp4', '/filme.mp4', fita].filter(u => u && !falharam.has(u));
+function tocar(t) {
+  const v = $('video'), f = fontes()[0]; encravado = 0;
+  if (!f) return falharam.clear();
+  if (v.getAttribute('src') !== f || v.error) v.src = f;
+  if (v.readyState) v.currentTime = t; else if (t) v.addEventListener('loadedmetadata', () => v.currentTime = t, {once: true});
+  v.play().catch(() => {});
 }
+function outraFonte() { falharam.add($('video').getAttribute('src')); if (!$('sala').hidden) tocar(ia); }
+$('video').onerror = outraFonte;
+setInterval(() => {
+  const v = $('video'); if ($('sala').hidden || v.paused || v.ended || v.error) return encravado = 0;
+  encravado = v.currentTime === ia ? encravado + 1 : 0; ia = v.currentTime;
+  if (encravado >= 5 && fontes().length > 1) outraFonte();
+}, 1000);
+function verFilme() { calar(); $('sala').hidden = false; ia = 0; tocar(0); }
 function fecharFilme() {
   $('video').pause(); $('sala').hidden = true;
   if (document.fullscreenElement) document.exitFullscreen?.();
@@ -142,20 +155,21 @@ async function guardarTudo() {
   const sw = navigator.serviceWorker, aviso = t => $('aviso').textContent = t, sei = async u => window.caches && !!await caches.match(u).catch(() => null);
   aviso(ensaio ? 'Ensaio. Nada fica guardado.' : sw ? 'A guardar no telemóvel…' : '');
   try {
-    const registo = await sw.register('/sw.js'); await sw.ready;
+    const registo = await sw.register('/sw.js'); await Promise.race([sw.ready, new Promise(r => setTimeout(r, 15000))]); // com rede fraca pode não acabar
     if (!sw.controller) await new Promise(r => { sw.addEventListener('controllerchange', r, {once: true}); setTimeout(r, 4000); });
     // Versão nova: procura-a quando ela volta à página e, se ainda está na contagem, mostra-a logo
     sw.addEventListener('controllerchange', () => { if (cena === 'espera' && $('sala').hidden) location.reload(); });
     document.addEventListener('visibilitychange', () => document.hidden || registo.update().catch(() => {}));
   } catch {}
-  const outros = Promise.all([FOTO, '/cartaz.jpg'].map(u => fetch(u).catch(() => {})));
+  const outros = Promise.all([FOTO, '/cartaz.jpg'].map(u => fetch(u).catch(() => {}))), tem = async () => guardado = !!sw?.controller && await sei('/filme.mp4');
+  await tem();
   try { const r = await fetch('/filme.mp4'); if (r.ok) fita = URL.createObjectURL(await r.blob()); } catch {}
   await outros;
   for (let i = 0; i < 20 && !ensaio; i++) {
-    if ((await Promise.all(['/', '/filme.mp4', FOTO].map(sei))).every(Boolean)) return aviso('Guardado. Já abre sem rede.');
+    if (await tem() && await sei('/') && await sei(FOTO)) return aviso('Guardado. Já abre sem rede.');
     await new Promise(r => setTimeout(r, 1000));
   }
-  if (!ensaio) aviso('');
+  await tem(); if (!ensaio) aviso('');
 }
 
 // ───── Código ─────
