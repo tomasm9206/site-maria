@@ -33,9 +33,9 @@ function recados() {
   const d = n('day'), h = t >= ANO_NOVO ? 32 * 24 + n('hour') : n('month') === 12 ? d * 24 + n('hour') : 0;
   let r = RECADOS[0]; for (const q of RECADOS) if (q[0] * 24 + q[1] <= h) r = q;
   const falta = Math.ceil((ANO_NOVO - t) / 1000), titulo = falta > 0 && falta <= 60 ? `2027 em ${falta}…` : r[2];
-  const txt = titulo + r[3]; if (txt === ultimo) return; ultimo = txt;
+  const extra = d === 31 && t < ANO_NOVO && PISTAS_31[n('hour')], txt = titulo + r[3] + extra; if (txt === ultimo) return; ultimo = txt;
   $('ola').textContent = titulo; $('recado').textContent = r[3].replace('{rumo}', rumo(vista(t).az0));
-  $('pista').textContent = PISTAS[d] || 'tem paciência. Vale a pena.';
+  $('pistade').textContent = extra ? `Pista das ${n('hour')}h:` : 'Pista de hoje:'; $('pista').textContent = extra || PISTAS[d] || 'tem paciência. Vale a pena.';
   $('passar').hidden = t < ANO_NOVO; $('notapista').hidden = t >= ANO_NOVO;
 }
 function tic() {
@@ -334,9 +334,17 @@ $('nao').addEventListener('pointerenter', e => e.pointerType === 'mouse' && fugi
 $('nao').addEventListener('click', e => rendido && performance.now() - ultima > 500 ? aceitar() : e.detail === 0 && fugir(e)); // detail 0: teclado ou VoiceOver
 $('sim').onclick = aceitar;
 
+// O Safari apaga o que um site guarda ao fim de 7 dias de uso sem lhe tocar. Por isso a data do “sim” fica também
+// no endereço e, quando há rede, num biscoito posto pelo servidor (vercel.json), que não entra nessa limpeza
+function lembrar() {
+  if (ensaio) return;
+  history.replaceState(null, '', '/?sim=' + Math.floor(desde / 1000).toString(36));
+  try { navigator.storage.persist().catch(() => {}); } catch {}
+  fetch('/lembrar.txt', {cache: 'no-store'}).catch(() => {});
+}
 function aceitar() {
   if (desde) return;
-  desde = Date.now(); guardar('sim', desde); tic(); calar();
+  desde = Date.now(); guardar('sim', desde); lembrar(); tic(); calar();
   ir('var'); [0, .5, 1, 1.5].forEach(t => nota(tom(-5), t, .2));
   setTimeout(() => { $('vart').textContent = 'Decisão confirmada. É mesmo sim!'; melodia([7, 12]); }, 2600);
   setTimeout(() => {
@@ -348,7 +356,7 @@ function aceitar() {
 // ───── Contador e casa de todos os dias ─────
 $('viana').innerHTML = filigrana();
 async function emCasa() { // depois da grande noite, o site fica a ser isto
-  body.classList.add('juntos'); $('festa').classList.remove('estreia'); $('festa').classList.add('casa');
+  body.classList.add('juntos'); $('festa').classList.remove('estreia'); $('festa').classList.add('casa'); lembrar();
   const qr = ler('qr'); // aberto pelo QR do contrato, noutro telemóvel
   $('festat').textContent = qr ? 'A Maria e o Tomás' : 'Olá, namorada.'; $('festap').textContent = qr ? 'namoram oficialmente há' : 'Namoramos oficialmente há';
   $('marco').textContent = `A seguir: ${proximaFesta(desde)}.`; $('verceu').hidden = $('rever').hidden = false;
@@ -406,10 +414,12 @@ $('assinar').onclick = async () => {
   if (!ensaio) try { const c = await caches.open('memorias'); await c.put('/contrato.jpg', new Response(blob, {headers: {'Content-Type': 'image/jpeg'}})); } catch {}
   ir('fim'); melodia([12, 16, 19, 24]); festejar(4000);
 };
+let salvo = false;
 $('enviar').onclick = async () => {
   try {
-    if (navigator.canShare?.({files: [ficheiro]})) return await navigator.share({files: [ficheiro]});
+    if (navigator.canShare?.({files: [ficheiro]})) { await navigator.share({files: [ficheiro]}); return salvo = true; }
   } catch (e) { if (e.name === 'AbortError') return; }
+  salvo = true;
   const a = document.createElement('a'); a.href = $('doc').src; a.download = ficheiro.name; a.click();
 };
 // O cartão para a Carteira vem sempre da rede. Sem ela, fica o recado em vez de uma página de erro
@@ -422,7 +432,10 @@ for (const [id, recado] of [['carteira', 'Sem rede. Tenta mais logo.'], ['cartao
     b.textContent = recado; setTimeout(() => b.innerHTML = antes, 3000);
   };
 }
-$('ultima').onclick = () => ir('marias');
+$('ultima').onclick = () => { // o contrato só fica a salvo nas fotografias: lembra-o uma vez
+  if (salvo) return ir('marias'); salvo = true;
+  $('fimt').textContent = 'Guarda-o primeiro nas fotografias. Este site tem fraca memória.'; $('enviar').classList.add('salta'); nota(tom(7)); nota(tom(12), .12);
+};
 $('voltar').onclick = () => { emCasa(); ir('festa'); festejar(3000); };
 
 // ───── As Três Marias ─────
@@ -456,9 +469,10 @@ let largura = innerWidth; addEventListener('resize', () => { // só interessa qu
   if (cena === 'raspa' && !raspada) pintar(); if (cena === 'assinatura') prepararAssinatura();
 });
 { // o QR do contrato traz a hora do “sim”
-  const q = parseInt(new URLSearchParams(location.search).get('sim'), 36) * 1000;
-  if (q > Date.UTC(2026, 11, 31) && q <= Date.now() && !+ler('sim')) { guardar('sim', q); guardar('qr', 1); }
-  if (q) history.replaceState(null, '', '/');
+  const q = parseInt(new URLSearchParams(location.search).get('sim') || '', 36) * 1000;
+  const vale = q > Date.UTC(2026, 11, 31) && q <= Date.now(), biscoito = Date.now() > ABRE && /namoram=1/.test(document.cookie);
+  if ((vale || biscoito) && !+ler('sim')) { guardar('sim', vale ? q : ABRE); guardar('qr', 1); }
+  if (q && !vale) history.replaceState(null, '', '/');
 }
 pintarCeu(); setInterval(() => cena !== 'marias' && pintarCeu(), 60000);
 desde = ensaio ? 0 : +ler('sim') || 0;

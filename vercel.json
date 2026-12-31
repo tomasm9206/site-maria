@@ -5,6 +5,7 @@
   "outputDirectory": "public",
   "headers": [
     {"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow, noimageindex"}]},
-    {"source": "/(.*).pkpass", "headers": [{"key": "Content-Type", "value": "application/vnd.apple.pkpass"}]}
+    {"source": "/(.*).pkpass", "headers": [{"key": "Content-Type", "value": "application/vnd.apple.pkpass"}]},
+    {"source": "/lembrar.txt", "headers": [{"key": "Set-Cookie", "value": "namoram=1; Path=/; Max-Age=34560000; Secure; SameSite=Lax"}, {"key": "Cache-Control", "value": "no-store"}]}
   ]
 }

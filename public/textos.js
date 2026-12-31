@@ -11,7 +11,7 @@ const RECADOS = [
   [0, 0, 'Ainda não, Maria.', 'O Tomás deixou-te um filme para veres já. O resto só abre no dia 1, às duas da manhã.'],
   [31, 6, 'Bom dia, Maria. É hoje.', 'O Tomás deixou-te um filme para veres já. O resto abre esta noite, às duas da manhã.'],
   [31, 13, 'Boa tarde, Maria.', 'Se puderes, dorme uma sesta. Às duas da manhã tens de estar acordada.'],
-  [31, 17, 'O último pôr do sol de 2026', 'Se tiveres uma janela por perto, espreita. O próximo já o vês com outro ano em cima.'],
+  [31, 17, 'O último pôr do sol de 2026', 'Se tiveres uma janela por perto, espreita. O próximo já o vês com outro ano em cima.'],
   [31, 18, 'Já é de noite, Maria.', 'Põe um casaco à mão. No mar faz frio, e o Tomás só trouxe um.'],
   [31, 20, 'Boa noite, Maria.', 'Vês três estrelas seguidas, para os lados de {rumo}? Guarda isso para mais logo.'],
   [31, 23, 'Já cheira a 2027.', 'Prepara as passas e volta aqui à meia-noite. Este site também tem doze.'],
@@ -22,6 +22,13 @@ const PISTAS = { // por dia do mês
   25: 'cabe num telemóvel, mas não é um jogo.', 26: 'não é um pónei. Lamento.', 27: 'vai haver gaivotas. E um barco.',
   28: 'há uma raspadinha. E não dá dinheiro.', 29: 'há coisas que só se dizem ao ouvido.', 30: 'vais precisar do dedo indicador.',
   31: 'é esta noite. Leva o telemóvel carregado.', 1: 'é preciso um código. Só o Tomás é que o sabe.'
+};
+const PISTAS_31 = { // no último dia, uma por hora
+  10: 'é esta noite. Põe já o telemóvel a carregar.', 11: 'não é preciso saber nadar. Em princípio.', 12: 'almoça bem. O dedo indicador vai trabalhar.',
+  13: 'uma das gaivotas já sabe tudo. Não é a do boné.', 14: 'o Tomás já mudou de camisa três vezes.', 15: 'vais ter de provar que não és um robô.',
+  16: 'vai haver um envelope. Não é das Finanças.', 17: 'as gaivotas ensaiaram a semana toda. Nota-se pouco.', 18: 'vais olhar para o Tomás dez segundos. Treina já.',
+  19: 'janta com juízo. O barco abana.', 20: 'Sandro diz que já sabe o que é. Ângela diz que não.', 21: 'vais assinar uma coisa. Lê as letras pequenas.',
+  22: 'já está quase tudo pronto. Falta o Tomás.', 23: 'guarda uma passa para o Tomás.'
 };
 const DESEJOS = [ // um por cada passa
   'Que o Tomás atenda sempre ao primeiro toque.', 'Que haja sempre batatas fritas para dois.', 'Que nunca mais tenhas os pés frios.',

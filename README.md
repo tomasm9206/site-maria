@@ -6,7 +6,8 @@ Site estático em `public/`, publicado na Vercel (https://para-a-maria.vercel.ap
 - **Em cada publicação, muda o número em `C` no topo de `public/sw.js`.** Sem isso, quem já abriu o site continua a ver a versão guardada no telemóvel. Se mudares o filme, a foto ou o cartaz, dá-lhes também outro nome.
 - `/` mostra a contagem e a 01-01-2027, às 02:00 de Portugal continental, pede o código. Segurar o dedo 3 segundos em cima de Santa Luzia pede-o antes da hora.
 - `/?ensaio` salta a contagem e pede o código. Não guarda nada.
-- `/?sim=…` é o endereço do QR do contrato: abre o contador de namoro, com a data do “sim” lá dentro.
+- `/?sim=…` é o endereço do QR do contrato: abre o contador de namoro, com a data do “sim” lá dentro. Depois do “sim”, o site fica também com este endereço.
+- `lembrar.txt` serve para o servidor pôr um biscoito no telemóvel de quem disse que sim. O Safari apaga o que um site guarda ao fim de 7 dias de uso sem lhe tocar, mas os biscoitos postos pelo servidor não entram nessa limpeza.
 - A foto está cifrada em `foto.cifrada`; `decifrar.mjs` abre-a na publicação com a variável `FOTO_CHAVE`.
 
 ## Ficheiros de `public/`

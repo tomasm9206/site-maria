@@ -1,7 +1,7 @@
 // Guarda o site no telemóvel: depois de aberto uma vez com rede, funciona sem ela.
 // Cada versão tem a sua gaveta (C) e é sempre servida inteira, para nunca misturar ficheiros de duas versões.
 // Ao mudar qualquer ficheiro, muda o número. Se mudar o filme, a foto ou o cartaz, dá-lhes também outro nome.
-const C = 'maria-7';
+const C = 'maria-8';
 const PECAS = ['/', '/mundo.css', '/cenas.css', '/textos.js', '/ceu.js', '/coracao.js', '/mundo.js', '/qr.js', '/contrato.js', '/cenas.js', '/barra.png', '/icone.png', '/caprasimo.woff2', '/figtree.woff2', '/aurore.woff2'];
 const GRANDES = ['/filme.mp4', '/foto.jpg', '/cartaz.jpg']; // copiados da versão anterior; se faltarem, a página vai buscá-los
 self.addEventListener('install', e => {
@@ -22,7 +22,7 @@ async function filme(range) {
 }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.pkpass')) return; // o cartão da Carteira vem sempre da rede
+  if (e.request.method !== 'GET' || u.origin !== location.origin || /\.pkpass$|^\/lembrar/.test(u.pathname)) return; // o cartão da Carteira e o biscoito vêm sempre da rede
   if (u.pathname === '/filme-guardado.mp4') return e.respondWith(filme(e.request.headers.get('range')));
   if (e.request.headers.has('range')) return;
   const chave = e.request.mode === 'navigate' && !u.pathname.includes('.') ? '/' : u.pathname;
