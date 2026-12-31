@@ -1,6 +1,6 @@
 // ───── Os textos e as horas que podes mudar ─────
 const FOTO = '/foto.jpg'; // cifrada no repositório; ver decifrar.mjs
-const CARTEIRA = ''; // cartão para a Carteira do iPhone
+const CARTEIRA = '/contrato.pkpass'; // cartão para a Carteira do iPhone; feito por desenhos/cartao.js
 const ANO_NOVO = Date.UTC(2027, 0, 1, 0, 0, 0); // meia-noite em Portugal continental
 const ABRE = Date.UTC(2027, 0, 1, 2, 0, 0); // às 2 da manhã
 // O código não está aqui: só uma versão cifrada, que não se consegue ler

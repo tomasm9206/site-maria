@@ -123,7 +123,7 @@ section.aqui{opacity:1;visibility:visible;transition-delay:.35s}
 .estreia .contas circle{transform-box:fill-box;transform-origin:center;animation:conta .4s calc(2s + var(--i)*.012s) both cubic-bezier(.3,2,.5,1)}@keyframes conta{from{transform:scale(0)}}
 .estreia>:not(.viana){animation:surge .7s 4.300s both}
 #festa h1{font-size:clamp(28px,8.700vw,42px)}
-.atalhos{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.atalhos>*{min-height:44px;padding:0 15px;display:grid;place-items:center;border-radius:22px;background:#5a1230d9;font-size:15px;font-weight:700}
+.atalhos{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.atalhos>*{min-height:44px;padding:0 15px;display:grid;place-items:center;border-radius:22px;background:#5a1230d9;font-size:15px;font-weight:700}.casa #marco{margin-top:8px}.casa .atalhos{gap:6px}.casa .atalhos>*{padding:0 11px;font-size:14px}
 #marco{color:#45102a;font-weight:700;max-width:260px}#marco:empty{display:none}
 
 /* foto, contrato e assinaturas */

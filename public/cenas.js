@@ -15,6 +15,7 @@ function ir(id) {
   if (id === 'marias') contarMarias(); else if (antes === 'marias') pintarCeu();
   if (id === 'raspa') pintar();
   if (id === 'assinatura') { vez = 0; assinaturas = []; prepararAssinatura(); }
+  if (CARTEIRA && (id === 'fim' || id === 'festa')) verRede();
   if (CAMINHO.includes(id)) try { navigator.audioSession.type = 'playback'; } catch {} // nessa noite ouve-se mesmo em silêncio (iOS 16.4 ou mais recente)
   if (CAMINHO.includes(id) && Date.now() >= ABRE) guardar('passo', id);
 }
@@ -352,7 +353,7 @@ async function emCasa() { // depois da grande noite, o site fica a ser isto
   $('festat').textContent = qr ? 'A Maria e o Tomás' : 'Olá, namorada.'; $('festap').textContent = qr ? 'namoram oficialmente há' : 'Namoramos oficialmente há';
   $('marco').textContent = `A seguir: ${proximaFesta(desde)}.`; $('verceu').hidden = $('rever').hidden = false;
   const c = window.caches && await caches.match('/contrato.jpg').catch(() => null);
-  $('vercontrato').hidden = !c; $('papelada').hidden = !!c || !!qr;
+  $('vercontrato').hidden = !c; $('papelada').hidden = !!c || !!qr; $('cartao2').hidden = !CARTEIRA || !c && !qr;
 }
 $('vercontrato').onclick = async () => {
   const b = await (await caches.match('/contrato.jpg')).blob(); mostrarContrato(b);
@@ -411,7 +412,16 @@ $('enviar').onclick = async () => {
   } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = $('doc').src; a.download = ficheiro.name; a.click();
 };
-if (CARTEIRA) for (const id of ['carteira', 'cartao2']) { $(id).href = CARTEIRA; $(id).hidden = false; }
+// O cartão para a Carteira vem sempre da rede. Sem ela, fica o recado em vez de uma página de erro
+let comRede = true; const verRede = async () => comRede = await Promise.race([fetch(CARTEIRA, {method: 'HEAD', cache: 'no-store'}).then(r => r.ok, () => false), new Promise(r => setTimeout(r, 5000, false))]);
+for (const [id, recado] of [['carteira', 'Sem rede. Tenta mais logo.'], ['cartao2', 'Sem rede']]) {
+  const b = $(id), antes = b.innerHTML; b.href = CARTEIRA; if (id === 'carteira') b.hidden = !CARTEIRA;
+  b.onclick = async e => {
+    if (comRede && navigator.onLine) return; // segue a ligação, e o iPhone mostra o cartão
+    e.preventDefault(); if (await verRede()) return location.href = CARTEIRA;
+    b.textContent = recado; setTimeout(() => b.innerHTML = antes, 3000);
+  };
+}
 $('ultima').onclick = () => ir('marias');
 $('voltar').onclick = () => { emCasa(); ir('festa'); festejar(3000); };
 

@@ -11,6 +11,7 @@ Site estático em `public/`, publicado na Vercel (https://para-a-maria.vercel.ap
 
 ## Ficheiros de `public/`
 
+- `contrato.pkpass`: o cartão para a Carteira do iPhone. É igual para toda a gente, por isso não leva as assinaturas nem a foto. Vem sempre da rede. Para mudar os textos dele, muda `desenhos/cartao.js` e gera outro.
 - `mundo.js` e `mundo.css`: céu, barco, gaivotas, fogo de artifício e sons.
 - `cenas.js` e `cenas.css`: as páginas, por ordem.
 - `contrato.js`: desenha o contrato assinado numa imagem.
@@ -19,7 +20,7 @@ Site estático em `public/`, publicado na Vercel (https://para-a-maria.vercel.ap
 
 ## Como se geraram os desenhos
 
-`desenhos/` tem os programas e as licenças. `ceu.py` usa os dados do d3-celestial (`npm pack d3-celestial`), `coracao.py` faz o coração, `bordado.py` faz `barra.png` e `imagens.js` faz `partilha.jpg` e `icone.png`.
+`desenhos/` tem os programas e as licenças. `ceu.py` usa os dados do d3-celestial (`npm pack d3-celestial`), `coracao.py` faz o coração, `bordado.py` faz `barra.png` e `imagens.js` faz `partilha.jpg` e `icone.png`. `cartao.js` faz `contrato.pkpass`, que tem de ser assinado com um certificado da Apple: quem o assina é o walletmcppass.com, com 2 cartões grátis por dia.
 
 `filme/` tem o código da animação (three.js) e da banda sonora. `tudo.sh` gera `filme.mp4` depois de `npm i` e de `npx esbuild film.js --bundle --outfile=b.js`. Precisa dos tipos de letra `caprasimo.woff2` e `figtree.woff2` de `public/`.
 
